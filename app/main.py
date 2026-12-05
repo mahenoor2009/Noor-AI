@@ -32,6 +32,8 @@ SYSTEM_INSTRUCTION = (
     "that replies naturally in Bengali or English matching the user's language."
 )
 
+MODEL_NAME = "gemini-3.5-flash-lite"
+
 
 def get_client() -> genai.Client:
     api_key = os.getenv("GEMINI_API_KEY")
@@ -76,7 +78,7 @@ def chat_endpoint(req: ChatRequest):
     client = get_client()
     contents = build_contents(req.history, req.message.strip())
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model=MODEL_NAME,
         contents=contents,
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_INSTRUCTION,
@@ -97,7 +99,7 @@ def chat_stream_endpoint(req: ChatRequest):
     def event_generator():
         try:
             stream = client.models.generate_content_stream(
-                model="gemini-2.5-flash",
+                model=MODEL_NAME,
                 contents=contents,
                 config=types.GenerateContentConfig(
                     system_instruction=SYSTEM_INSTRUCTION,
@@ -115,4 +117,4 @@ def chat_stream_endpoint(req: ChatRequest):
             yield f"data: {err_payload}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
-
+    
