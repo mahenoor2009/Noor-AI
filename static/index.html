@@ -10,8 +10,8 @@
       height: 100dvh;
       max-height: 100dvh;
       overflow: hidden;
-      background: #07130e;
-      color: #ecfdf5;
+      background: #0b0b0c;
+      color: #f5f5f5;
     }
     body {
       display: flex;
@@ -19,9 +19,9 @@
     }
 
     header {
-      background: #0b1c15;
+      background: #111113;
       padding: 11px 14px;
-      border-bottom: 1px solid #163327;
+      border-bottom: 1px solid #262629;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -39,13 +39,12 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: #102e22;
-      border: 1px solid #1f5c43;
-      color: #4ade80;
+      background: #ffffff;
+      color: #0b0b0c;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.85rem;
       flex-shrink: 0;
     }
@@ -58,15 +57,14 @@
       font-size: 1rem;
       font-weight: 700;
       letter-spacing: 0.4px;
-      color: #f0fdf4;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .brand-sub {
       font-size: 0.76rem;
-      color: #86efac;
-      opacity: 0.85;
+      color: #b3b3b8;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -80,9 +78,9 @@
       flex-shrink: 0;
     }
     .top-btn {
-      background: #122920;
-      color: #ecfdf5;
-      border: 1px solid #234939;
+      background: #18181b;
+      color: #f5f5f5;
+      border: 1px solid #2e2e34;
       padding: 7px 11px;
       border-radius: 999px;
       font-size: 0.8rem;
@@ -90,7 +88,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .top-btn:hover { background: #19382c; }
+    .top-btn:hover { background: #242429; }
     .top-btn.menu-dot {
       padding: 7px 10px;
       border-radius: 10px;
@@ -101,28 +99,28 @@
       position: absolute;
       top: 42px;
       right: 0;
-      background: #0d2219;
-      border: 1px solid #234939;
+      background: #141417;
+      border: 1px solid #2e2e34;
       border-radius: 12px;
       min-width: 195px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
       z-index: 40;
       overflow: hidden;
     }
     .menu-dropdown.open { display: flex; flex-direction: column; }
     .menu-item {
       background: transparent;
-      color: #ecfdf5;
+      color: #f5f5f5;
       border: none;
-      border-bottom: 1px solid #183629;
+      border-bottom: 1px solid #242429;
       padding: 11px 14px;
       text-align: left;
       font-size: 0.86rem;
       cursor: pointer;
     }
     .menu-item:last-child { border-bottom: none; }
-    .menu-item:hover { background: #153326; }
-    .menu-item.danger { color: #fca5a5; }
+    .menu-item:hover { background: #222227; }
+    .menu-item.danger { color: #f87171; }
 
     .app-body {
       display: flex;
@@ -139,8 +137,8 @@
       bottom: 0;
       width: 280px;
       max-width: 84vw;
-      background: #091711;
-      border-right: 1px solid #1b3c2e;
+      background: #111113;
+      border-right: 1px solid #262629;
       transform: translateX(-100%);
       transition: transform 0.22s ease;
       z-index: 30;
@@ -150,12 +148,12 @@
       gap: 10px;
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-title { font-size: 0.9rem; font-weight: 600; color: #bbf7d0; padding: 4px 2px; }
+    .drawer-title { font-size: 0.9rem; font-weight: 600; color: #ffffff; padding: 4px 2px; }
     .list-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 
     .session-card {
-      background: #10261d;
-      border: 1px solid #1f4636;
+      background: #18181b;
+      border: 1px solid #2a2a2f;
       border-radius: 10px;
       padding: 9px 11px;
       display: flex;
@@ -164,10 +162,10 @@
       gap: 8px;
       cursor: pointer;
     }
-    .session-card.active { border-color: #34d399; background: #133326; }
+    .session-card.active { border-color: #ffffff; background: #222227; }
     .card-text {
       font-size: 0.84rem;
-      color: #ecfdf5;
+      color: #f5f5f5;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -175,21 +173,21 @@
     }
     .small-del {
       background: transparent;
-      border: 1px solid #2c5c48;
-      color: #a7f3d0;
+      border: 1px solid #3a3a42;
+      color: #d4d4d8;
       border-radius: 6px;
       padding: 2px 7px;
       font-size: 0.72rem;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .small-del:hover { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+    .small-del:hover { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
 
     .backdrop {
       display: none;
       position: fixed;
       inset: 57px 0 0 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       z-index: 25;
     }
     .backdrop.open { display: block; }
@@ -221,9 +219,9 @@
     .welcome-card {
       align-self: flex-start;
       max-width: 88%;
-      background: #0d2219;
-      border: 1px solid #1b4232;
-      color: #ecfdf5;
+      background: #161619;
+      border: 1px solid #29292e;
+      color: #f5f5f5;
       padding: 13px 15px;
       border-radius: 14px;
       border-bottom-left-radius: 4px;
@@ -239,9 +237,9 @@
       padding-bottom: 4px;
     }
     .chip-btn {
-      background: #0d2219;
-      border: 1px solid #1d4635;
-      color: #e2fbe8;
+      background: #161619;
+      border: 1px solid #2d2d33;
+      color: #f5f5f5;
       padding: 9px 14px;
       border-radius: 999px;
       font-size: 0.85rem;
@@ -249,11 +247,20 @@
       text-align: left;
       max-width: 100%;
     }
-    .chip-btn:hover { background: #143326; border-color: #34d399; }
+    .chip-btn:hover { background: #232328; border-color: #ffffff; }
 
     .msg-row { display: flex; flex-direction: column; max-width: 88%; }
     .msg-row.user { align-self: flex-end; align-items: flex-end; }
     .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .msg-img {
+      max-width: 220px;
+      max-height: 220px;
+      border-radius: 12px;
+      border: 1px solid #2e2e34;
+      margin-bottom: 6px;
+      object-fit: cover;
+    }
 
     .bubble {
       padding: 11px 14px;
@@ -264,38 +271,38 @@
       font-size: 0.94rem;
     }
     .user .bubble {
-      background: #10b981;
-      color: #052e16;
+      background: #ffffff;
+      color: #0b0b0c;
       font-weight: 500;
       border-bottom-right-radius: 4px;
     }
     .assistant .bubble {
-      background: #0d2219;
-      color: #ecfdf5;
-      border: 1px solid #1b4232;
+      background: #161619;
+      color: #f5f5f5;
+      border: 1px solid #29292e;
       border-bottom-left-radius: 4px;
     }
 
     .actions { display: flex; gap: 8px; margin-top: 5px; }
     .act-btn {
       background: transparent;
-      border: 1px solid #24523e;
-      color: #a7f3d0;
+      border: 1px solid #323238;
+      color: #d4d4d8;
       padding: 3px 9px;
       border-radius: 7px;
       font-size: 0.74rem;
       cursor: pointer;
     }
-    .act-btn:hover { background: #143326; color: #fff; }
-    .act-btn.del:hover { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+    .act-btn:hover { background: #242429; color: #ffffff; }
+    .act-btn.del:hover { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
 
     .edit-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
     .edit-box textarea {
       width: 100%;
       min-height: 64px;
-      background: #07130e;
-      color: #fff;
-      border: 1px solid #34d399;
+      background: #0b0b0c;
+      color: #ffffff;
+      border: 1px solid #ffffff;
       border-radius: 8px;
       padding: 8px;
       font-size: 0.9rem;
@@ -303,39 +310,87 @@
     .edit-btns { display: flex; gap: 8px; justify-content: flex-end; }
 
     .composer-area {
-      background: #07130e;
+      background: #0b0b0c;
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       gap: 7px;
       flex-shrink: 0;
     }
+    .preview-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #141417;
+      border: 1px solid #2e2e34;
+      border-radius: 12px;
+      padding: 7px 10px;
+    }
+    .preview-bar.show { display: flex; }
+    .preview-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #3a3a42;
+    }
+    .preview-label {
+      flex: 1;
+      font-size: 0.8rem;
+      color: #d4d4d8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .remove-img-btn {
+      background: #242429;
+      color: #ffffff;
+      border: 1px solid #3a3a42;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
     .input-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
+    .img-pick-btn {
+      background: #141417;
+      color: #ffffff;
+      border: 1px solid #2e2e34;
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .img-pick-btn:hover { background: #222227; border-color: #ffffff; }
+
     #promptInput {
       flex: 1;
       min-width: 0;
-      background: #0d2219;
-      color: #f0fdf4;
-      border: 1px solid #224d3b;
+      background: #141417;
+      color: #ffffff;
+      border: 1px solid #2e2e34;
       border-radius: 14px;
       padding: 11px 13px;
       font-size: 0.94rem;
       resize: none;
       max-height: 110px;
     }
-    #promptInput::placeholder { color: #86b09c; }
-    #promptInput:focus { outline: none; border-color: #34d399; }
+    #promptInput::placeholder { color: #9a9aa2; }
+    #promptInput:focus { outline: none; border-color: #ffffff; }
 
     #sendBtn {
-      background: #34d399;
-      color: #052e16;
+      background: #ffffff;
+      color: #0b0b0c;
       border: none;
       border-radius: 999px;
-      padding: 11px 18px;
+      padding: 11px 17px;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
@@ -346,7 +401,7 @@
     .disclaimer {
       text-align: center;
       font-size: 0.72rem;
-      color: #7da692;
+      color: #8e8e96;
       padding-bottom: 2px;
     }
   </style>
@@ -382,7 +437,14 @@
     <div class="chat-column">
       <div id="chat"></div>
       <div class="composer-area">
+        <div id="previewBar" class="preview-bar">
+          <img id="previewImg" class="preview-thumb" alt="Preview" />
+          <span id="previewName" class="preview-label">ছবি যুক্ত হয়েছে</span>
+          <button type="button" class="remove-img-btn" onclick="clearSelectedImage()">×</button>
+        </div>
         <div class="input-row">
+          <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
+          <button type="button" class="img-pick-btn" onclick="document.getElementById('imageInput').click()">+ ছবি</button>
           <textarea id="promptInput" rows="1" placeholder="Ask NOOR anything"></textarea>
           <button id="sendBtn" onclick="handleSend()">Send</button>
         </div>
@@ -392,7 +454,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "noor_chat_sessions_v4";
+    const STORAGE_KEY = "noor_chat_sessions_v5";
 
     function makeSession(title = "NOOR") {
       return {
@@ -419,6 +481,7 @@
     let state = loadState();
     let editingIndex = null;
     let isGenerating = false;
+    let pendingImage = null;
 
     const chatEl = document.getElementById("chat");
     const inputEl = document.getElementById("promptInput");
@@ -428,13 +491,82 @@
     const drawerEl = document.getElementById("historyDrawer");
     const backdropEl = document.getElementById("backdrop");
     const menuEl = document.getElementById("menuDropdown");
+    const previewBarEl = document.getElementById("previewBar");
+    const previewImgEl = document.getElementById("previewImg");
+    const previewNameEl = document.getElementById("previewName");
+    const imageInputEl = document.getElementById("imageInput");
 
     function getActiveSession() {
       return state.sessions.find(s => s.id === state.activeId) || state.sessions[0];
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        const slim = {
+          activeId: state.activeId,
+          sessions: state.sessions.map(s => ({
+            ...s,
+            messages: (s.messages || []).map(m => ({ role: m.role, content: m.content }))
+          }))
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slim)); } catch (e2) {}
+      }
+    }
+
+    function compressImageFile(file, maxDim = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({ dataUrl, mime: "image/jpeg", name: file.name || "image.jpg" });
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleImageSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        pendingImage = compressed;
+        previewImgEl.src = compressed.dataUrl;
+        previewNameEl.textContent = compressed.name;
+        previewBarEl.classList.add("show");
+      } catch (err) {
+        alert("ছবি লোড করতে সমস্যা হয়েছে।");
+      }
+      imageInputEl.value = "";
+    }
+
+    function clearSelectedImage() {
+      pendingImage = null;
+      previewImgEl.src = "";
+      previewNameEl.textContent = "";
+      previewBarEl.classList.remove("show");
     }
 
     function buildCrossChatContext(currentSessionId) {
@@ -549,6 +681,9 @@
       const updatedText = (box ? box.value : "").trim();
       if (!updatedText) return;
 
+      const existingImg = session.messages[idx].imageData || null;
+      const existingMime = session.messages[idx].imageMime || null;
+
       session.messages[idx].content = updatedText;
       session.messages = session.messages.slice(0, idx + 1);
       if (idx === 0) {
@@ -559,7 +694,19 @@
       renderAll();
 
       const historyBeforeThis = session.messages.slice(0, idx);
-      await streamReply(session, updatedText, historyBeforeThis);
+      await streamReply(session, updatedText, historyBeforeThis, existingImg, existingMime);
+    }
+
+    function renderSessions() {
+      sessionListEl.innerHTML = "";
+      state.sessions.forEach(s => {
+        const card = document.createElement("div");
+        card.className = `session-card ${s.id === state.activeId ? "active" : ""}`;
+        card.onclick = () => selectSession(s.id);
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className =       const historyBeforeThis = session.messages.slice(0, idx);
+      await streamReply(session, updatedText, historyBeforeThis, existingImg, existingMime);
     }
 
     function renderSessions() {
@@ -642,10 +789,20 @@
           `;
           row.appendChild(editBox);
         } else {
-          const bubble = document.createElement("div");
-          bubble.className = "bubble";
-          bubble.textContent = msg.content;
-          row.appendChild(bubble);
+          if (msg.imageData) {
+            const imgTag = document.createElement("img");
+            imgTag.className = "msg-img";
+            imgTag.src = msg.imageData;
+            imgTag.alt = "Attached image";
+            row.appendChild(imgTag);
+          }
+
+          if (msg.content) {
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.textContent = msg.content;
+            row.appendChild(bubble);
+          }
 
           const actions = document.createElement("div");
           actions.className = "actions";
@@ -684,7 +841,7 @@
         .replace(/>/g, "&gt;");
     }
 
-    async function streamReply(session, userText, priorHistory) {
+    async function streamReply(session, userText, priorHistory, imageData = null, imageMime = null) {
       isGenerating = true;
       sendBtn.disabled = true;
 
@@ -694,7 +851,7 @@
       renderChat();
 
       const bubbleNodes = chatEl.querySelectorAll(".bubble");
-      const targetBubble = bubbleNodes[assistantIdx];
+      const targetBubble = bubbleNodes[bubbleNodes.length - 1];
       const pastConversations = buildCrossChatContext(session.id);
 
       try {
@@ -704,7 +861,9 @@
           body: JSON.stringify({
             message: userText,
             history: priorHistory,
-            memories: pastConversations
+            memories: pastConversations,
+            image_base64: imageData,
+            image_mime: imageMime
           })
         });
 
@@ -759,19 +918,35 @@
     async function handleSend() {
       if (isGenerating) return;
       const text = inputEl.value.trim();
-      if (!text) return;
+      const imgObj = pendingImage ? { ...pendingImage } : null;
+      if (!text && !imgObj) return;
 
       const session = getActiveSession();
       const priorHistory = [...session.messages];
+      const titleSeed = text || (imgObj ? "ছবি নিয়ে প্রশ্ন" : "NOOR");
       if (session.messages.length === 0) {
-        session.title = text.slice(0, 28) || "NOOR";
+        session.title = titleSeed.slice(0, 28) || "NOOR";
       }
-      session.messages.push({ role: "user", content: text });
+
+      session.messages.push({
+        role: "user",
+        content: text,
+        imageData: imgObj ? imgObj.dataUrl : null,
+        imageMime: imgObj ? imgObj.mime : null
+      });
+
       inputEl.value = "";
+      clearSelectedImage();
       saveState();
       renderAll();
 
-      await streamReply(session, text, priorHistory);
+      await streamReply(
+        session,
+        text,
+        priorHistory,
+        imgObj ? imgObj.dataUrl : null,
+        imgObj ? imgObj.mime : null
+      );
     }
 
     inputEl.addEventListener("keydown", (e) => {
