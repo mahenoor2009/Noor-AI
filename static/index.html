@@ -6,69 +6,384 @@
   <title>Noor AI Assistant</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #1e293b; padding: 14px 18px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.05rem; font-weight: 600; }
-    .clear-btn { background: #334155; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+    header {
+      background: #1e293b;
+      padding: 12px 12px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 20;
+    }
+    .header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .icon-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: #475569; }
+    header h1 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-right { display: flex; align-items: center; gap: 6px; position: relative; }
+
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      min-width: 195px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      z-index: 40;
+      overflow: hidden;
+    }
+    .menu-dropdown.open { display: flex; flex-direction: column; }
+    .menu-item {
+      background: transparent;
+      color: #f8fafc;
+      border: none;
+      border-bottom: 1px solid #334155;
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: #334155; }
+    .menu-item.danger { color: #fca5a5; }
+
+    .app-body { display: flex; flex: 1; position: relative; overflow: hidden; }
+
+    .drawer {
+      position: fixed;
+      top: 53px;
+      left: 0;
+      bottom: 0;
+      width: 285px;
+      max-width: 85vw;
+      background: #111827;
+      border-right: 1px solid #334155;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-title { font-size: 0.92rem; font-weight: 600; color: #e2e8f0; padding: 4px 2px; }
+    .list-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+
+    .session-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .session-card.active { border-color: #3b82f6; background: #172554; }
+    .card-text {
+      font-size: 0.84rem;
+      color: #f1f5f9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .small-del {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .small-del:hover { background: #991b1b; border-color: #ef4444; color: #fff; }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 53px 0 0 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 25;
+    }
+    .backdrop.open { display: block; }
+
+    .chat-column { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
     .msg-row { display: flex; flex-direction: column; max-width: 88%; }
     .msg-row.user { align-self: flex-end; align-items: flex-end; }
     .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
-    .bubble { padding: 11px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-size: 0.95rem; }
+
+    .bubble {
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+    }
     .user .bubble { background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
     .assistant .bubble { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+
     .actions { display: flex; gap: 8px; margin-top: 5px; }
-    .act-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+    .act-btn {
+      background: transparent;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
     .act-btn:hover { background: #334155; color: #fff; }
     .act-btn.del:hover { background: #991b1b; border-color: #ef4444; color: #fff; }
+
     .edit-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-    .edit-box textarea { width: 100%; min-height: 64px; background: #0f172a; color: #fff; border: 1px solid #60a5fa; border-radius: 8px; padding: 8px; font-size: 0.9rem; }
+    .edit-box textarea {
+      width: 100%;
+      min-height: 64px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #60a5fa;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.9rem;
+    }
     .edit-btns { display: flex; gap: 8px; justify-content: flex-end; }
-    footer { background: #1e293b; padding: 12px; border-top: 1px solid #334155; display: flex; gap: 8px; }
-    #promptInput { flex: 1; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; resize: none; max-height: 120px; }
-    #sendBtn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+
+    footer {
+      background: #1e293b;
+      padding: 12px;
+      border-top: 1px solid #334155;
+      display: flex;
+      gap: 8px;
+    }
+    #promptInput {
+      flex: 1;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      resize: none;
+      max-height: 120px;
+    }
+    #sendBtn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Noor AI Assistant</h1>
-    <button class="clear-btn" onclick="clearAll()">সব মুছুন</button>
+    <div class="header-left">
+      <button class="icon-btn" onclick="toggleDrawer()">History</button>
+      <h1 id="chatTitle">Noor AI Assistant</h1>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="createNewChat()">+ New Chat</button>
+      <button class="icon-btn" onclick="toggleMenu(event)">⋮</button>
+      <div id="menuDropdown" class="menu-dropdown">
+        <button class="menu-item" onclick="createNewChat(); closeMenu();">নতুন চ্যাট শুরু করুন</button>
+        <button class="menu-item" onclick="toggleDrawer(); closeMenu();">চ্যাট হিস্ট্রি দেখুন</button>
+        <button class="menu-item danger" onclick="clearCurrentChat(); closeMenu();">বর্তমান চ্যাট মুছুন</button>
+      </div>
+    </div>
   </header>
 
-  <div id="chat"></div>
+  <div class="app-body">
+    <div id="backdrop" class="backdrop" onclick="closeDrawer()"></div>
+    <aside id="historyDrawer" class="drawer">
+      <div class="drawer-title">চ্যাট হিস্ট্রি</div>
+      <div id="sessionList" class="list-box"></div>
+    </aside>
 
-  <footer>
-    <textarea id="promptInput" rows="1" placeholder="মেসেজ লিখুন..."></textarea>
-    <button id="sendBtn" onclick="handleSend()">পাঠান</button>
-  </footer>
+    <div class="chat-column">
+      <div id="chat"></div>
+      <footer>
+        <textarea id="promptInput" rows="1" placeholder="মেসেজ লিখুন..."></textarea>
+        <button id="sendBtn" onclick="handleSend()">Send</button>
+      </footer>
+    </div>
+  </div>
 
   <script>
-    let messages = JSON.parse(localStorage.getItem("noor_messages_v1") || "[]");
+    const STORAGE_KEY = "noor_chat_sessions_v3";
+
+    function makeSession(title = "নতুন চ্যাট") {
+      return {
+        id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        messages: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && Array.isArray(raw.sessions) && raw.sessions.length > 0) {
+          const activeId = raw.sessions.some(s => s.id === raw.activeId)
+            ? raw.activeId
+            : raw.sessions[0].id;
+          return { sessions: raw.sessions, activeId };
+        }
+      } catch (e) {}
+      const first = makeSession("নতুন চ্যাট");
+      return { sessions: [first], activeId: first.id };
+    }
+
+    let state = loadState();
     let editingIndex = null;
     let isGenerating = false;
 
     const chatEl = document.getElementById("chat");
     const inputEl = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
+    const sessionListEl = document.getElementById("sessionList");
+    const chatTitleEl = document.getElementById("chatTitle");
+    const drawerEl = document.getElementById("historyDrawer");
+    const backdropEl = document.getElementById("backdrop");
+    const menuEl = document.getElementById("menuDropdown");
 
-    function saveLocal() {
-      localStorage.setItem("noor_messages_v1", JSON.stringify(messages));
+    function getActiveSession() {
+      return state.sessions.find(s => s.id === state.activeId) || state.sessions[0];
     }
 
-    function clearAll() {
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function buildCrossChatContext(currentSessionId) {
+      const notes = [];
+      for (const s of state.sessions) {
+        if (s.id === currentSessionId) continue;
+        const recentMsgs = (s.messages || []).slice(-6);
+        if (!recentMsgs.length) continue;
+        const formatted = recentMsgs
+          .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${(m.content || "").slice(0, 180)}`)
+          .join(" | ");
+        notes.push(`Chat "${s.title || "Untitled"}": ${formatted}`);
+        if (notes.length >= 8) break;
+      }
+      return notes;
+    }
+
+    function toggleDrawer() {
+      drawerEl.classList.toggle("open");
+      backdropEl.classList.toggle("open");
+      renderSessions();
+    }
+
+    function closeDrawer() {
+      drawerEl.classList.remove("open");
+      backdropEl.classList.remove("open");
+    }
+
+    function toggleMenu(e) {
+      e.stopPropagation();
+      menuEl.classList.toggle("open");
+    }
+
+    function closeMenu() {
+      menuEl.classList.remove("open");
+    }
+
+    document.addEventListener("click", () => {
+      closeMenu();
+    });
+
+    function createNewChat() {
       if (isGenerating) return;
-      messages = [];
+      const fresh = makeSession("নতুন চ্যাট");
+      state.sessions.unshift(fresh);
+      state.activeId = fresh.id;
       editingIndex = null;
-      saveLocal();
-      renderChat();
+      saveState();
+      closeDrawer();
+      renderAll();
+    }
+
+    function selectSession(id) {
+      if (isGenerating) return;
+      state.activeId = id;
+      editingIndex = null;
+      saveState();
+      closeDrawer();
+      renderAll();
+    }
+
+    function deleteSession(id, e) {
+      e.stopPropagation();
+      if (isGenerating) return;
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      if (state.sessions.length === 0) {
+        const fresh = makeSession("নতুন চ্যাট");
+        state.sessions.push(fresh);
+      }
+      if (!state.sessions.some(s => s.id === state.activeId)) {
+        state.activeId = state.sessions[0].id;
+      }
+      editingIndex = null;
+      saveState();
+      renderAll();
+    }
+
+    function clearCurrentChat() {
+      if (isGenerating) return;
+      const session = getActiveSession();
+      session.messages = [];
+      session.title = "নতুন চ্যাট";
+      editingIndex = null;
+      saveState();
+      renderAll();
     }
 
     function deleteMessage(idx) {
       if (isGenerating) return;
-      messages.splice(idx, 1);
+      const session = getActiveSession();
+      session.messages.splice(idx, 1);
       if (editingIndex === idx) editingIndex = null;
-      saveLocal();
+      saveState();
       renderChat();
     }
 
@@ -85,23 +400,60 @@
 
     async function saveEdit(idx) {
       if (isGenerating) return;
+      const session = getActiveSession();
       const box = document.getElementById(`edit-area-${idx}`);
       const updatedText = (box ? box.value : "").trim();
       if (!updatedText) return;
 
-      messages[idx].content = updatedText;
-      messages = messages.slice(0, idx + 1);
+      session.messages[idx].content = updatedText;
+      session.messages = session.messages.slice(0, idx + 1);
+      if (idx === 0) {
+        session.title = updatedText.slice(0, 32) || "নতুন চ্যাট";
+      }
       editingIndex = null;
-      saveLocal();
-      renderChat();
+      saveState();
+      renderAll();
 
-      const historyBeforeThis = messages.slice(0, idx);
-      await streamReply(updatedText, historyBeforeThis);
+      const historyBeforeThis = session.messages.slice(0, idx);
+      await streamReply(session, updatedText, historyBeforeThis);
+    }
+
+    function renderSessions() {
+      sessionListEl.innerHTML = "";
+      state.sessions.forEach(s => {
+        const card = document.createElement("div");
+        card.className = `session-card ${s.id === state.activeId ? "active" : ""}`;
+        card.onclick = () => selectSession(s.id);
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "card-text";
+        titleSpan.textContent = s.title || "নতুন চ্যাট";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "small-del";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = (e) => deleteSession(s.id, e);
+
+        card.appendChild(titleSpan);
+        card.appendChild(delBtn);
+        sessionListEl.appendChild(card);
+      });
     }
 
     function renderChat() {
+      const session = getActiveSession();
+      chatTitleEl.textContent = session.title || "Noor AI Assistant";
       chatEl.innerHTML = "";
-      messages.forEach((msg, idx) => {
+
+      if (!session.messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "নতুন চ্যাট শুরু করুন! আগের কথোপকথনের রেফারেন্স থেকেও Noor AI উত্তর দিতে পারবে।";
+        chatEl.appendChild(empty);
+        return;
+      }
+
+      session.messages.forEach((msg, idx) => {
         const row = document.createElement("div");
         row.className = `msg-row ${msg.role}`;
 
@@ -147,6 +499,11 @@
       chatEl.scrollTop = chatEl.scrollHeight;
     }
 
+    function renderAll() {
+      renderSessions();
+      renderChat();
+    }
+
     function escapeHtml(str) {
       return str
         .replace(/&/g, "&amp;")
@@ -154,17 +511,18 @@
         .replace(/>/g, "&gt;");
     }
 
-    async function streamReply(userText, priorHistory) {
+    async function streamReply(session, userText, priorHistory) {
       isGenerating = true;
       sendBtn.disabled = true;
 
       const assistantMsg = { role: "assistant", content: "" };
-      messages.push(assistantMsg);
-      const assistantIdx = messages.length - 1;
+      session.messages.push(assistantMsg);
+      const assistantIdx = session.messages.length - 1;
       renderChat();
 
       const bubbleNodes = chatEl.querySelectorAll(".bubble");
       const targetBubble = bubbleNodes[assistantIdx];
+      const pastConversations = buildCrossChatContext(session.id);
 
       try {
         const res = await fetch("/api/chat/stream", {
@@ -172,7 +530,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: userText,
-            history: priorHistory
+            history: priorHistory,
+            memories: pastConversations
           })
         });
 
@@ -202,21 +561,25 @@
               throw new Error(parsed.error);
             }
             if (parsed.token) {
-              messages[assistantIdx].content += parsed.token;
-              if (targetBubble) {
-                targetBubble.textContent = messages[assistantIdx].content;
+              session.messages[assistantIdx].content += parsed.token;
+              if (targetBubble && state.activeId === session.id) {
+                targetBubble.textContent = session.messages[assistantIdx].content;
                 chatEl.scrollTop = chatEl.scrollHeight;
               }
             }
           }
         }
       } catch (err) {
-        messages[assistantIdx].content = `সমস্যা হয়েছে: ${err.message || "Failed to fetch"}`;
+        session.messages[assistantIdx].content = `সমস্যা হয়েছে: ${err.message || "Failed to fetch"}`;
       } finally {
         isGenerating = false;
         sendBtn.disabled = false;
-        saveLocal();
-        renderChat();
+        saveState();
+        if (state.activeId === session.id) {
+          renderAll();
+        } else {
+          renderSessions();
+        }
       }
     }
 
@@ -225,13 +588,17 @@
       const text = inputEl.value.trim();
       if (!text) return;
 
-      const priorHistory = [...messages];
-      messages.push({ role: "user", content: text });
+      const session = getActiveSession();
+      const priorHistory = [...session.messages];
+      if (session.messages.length === 0) {
+        session.title = text.slice(0, 32) || "নতুন চ্যাট";
+      }
+      session.messages.push({ role: "user", content: text });
       inputEl.value = "";
-      saveLocal();
-      renderChat();
+      saveState();
+      renderAll();
 
-      await streamReply(text, priorHistory);
+      await streamReply(session, text, priorHistory);
     }
 
     inputEl.addEventListener("keydown", (e) => {
@@ -241,8 +608,8 @@
       }
     });
 
-    renderChat();
+    renderAll();
   </script>
 </body>
-  </html>
+        </html>
   
