@@ -25,14 +25,28 @@ class ChatItem(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     history: Optional[List[ChatItem]] = []
+    memories: Optional[List[str]] = []
 
 
-SYSTEM_INSTRUCTION = (
+BASE_SYSTEM_INSTRUCTION = (
     "You are Noor AI Assistant, a helpful, fast, clear, and polite bilingual assistant "
-    "that replies naturally in Bengali or English matching the user's language."
+    "that replies naturally in Bengali or English matching the user's language. "
+    "Use any saved user memories naturally to give personalized, context-aware suggestions "
+    "without sounding robotic or repeating memory lists unnecessarily."
 )
 
 MODEL_NAME = "gemini-3.5-flash-lite"
+
+
+def build_system_instruction(memories: Optional[List[str]]) -> str:
+    clean_memories = [m.strip() for m in (memories or []) if m and m.strip()]
+    if not clean_memories:
+        return BASE_SYSTEM_INSTRUCTION
+    memory_lines = "\n".join(f"- {item}" for item in clean_memories[-30:])
+    return (
+        f"{BASE_SYSTEM_INSTRUCTION}\n\n"
+        f"Saved memories about the user across chats:\n{memory_lines}"
+    )
 
 
 def get_client() -> genai.Client:
@@ -77,11 +91,12 @@ def chat_endpoint(req: ChatRequest):
         raise HTTPException(status_code=400, detail="Message cannot be empty.")
     client = get_client()
     contents = build_contents(req.history, req.message.strip())
+    sys_inst = build_system_instruction(req.memories)
     response = client.models.generate_content(
         model=MODEL_NAME,
         contents=contents,
         config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
+            system_instruction=sys_inst,
             temperature=0.7,
         ),
     )
@@ -95,6 +110,7 @@ def chat_stream_endpoint(req: ChatRequest):
 
     client = get_client()
     contents = build_contents(req.history, req.message.strip())
+    sys_inst = build_system_instruction(req.memories)
 
     def event_generator():
         try:
@@ -102,7 +118,7 @@ def chat_stream_endpoint(req: ChatRequest):
                 model=MODEL_NAME,
                 contents=contents,
                 config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_INSTRUCTION,
+                    system_instruction=sys_inst,
                     temperature=0.7,
                 ),
             )
@@ -117,4 +133,5 @@ def chat_stream_endpoint(req: ChatRequest):
             yield f"data: {err_payload}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
-    
+
+
