@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Noor AI" />
+  <title>Noor AI Assistant</title>
+
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Chat History">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#noorGrad)" />
+              <defs>
+                <linearGradient id="noorGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8" />
+                  <stop offset="1" stop-color="#818CF8" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Noor AI</span>
+            <span class="brand-badge">APP</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Close sidebar" aria-label="Close sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-action">
+        <button id="newChatBtn" class="new-chat-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <div class="history-section">
+        <div class="history-label">Saved Conversations</div>
+        <div id="chatHistoryList" class="chat-history-list" role="list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="authContainer" class="auth-box"></div>
+        <button id="openSettingsBtn" class="footer-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn" title="Open menu" aria-label="Open menu">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="15" y2="18" />
+            </svg>
+          </button>
+          <div class="model-pill" id="modelBadge" title="Active AI Assistant">
+            <span class="status-dot"></span>
+            <span id="activeModelLabel">Noor AI Assistant</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="clearChatBtn" class="icon-btn" title="Clear current conversation" aria-label="Clear chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="chatViewport" class="chat-viewport" aria-live="polite">
+        <div id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-orb">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#welcomeGrad)" />
+              <defs>
+                <linearGradient id="welcomeGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38BDF8" />
+                  <stop offset="1" stop-color="#A855F7" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1>Noor AI Assistant-এ স্বাগতম</h1>
+          <p class="welcome-sub">বাংলা বা English-এ যেকোনো প্রশ্ন করুন — পড়াশোনা, লেখালেখি, কোডিং বা যেকোনো বিষয়ে সাহায্য নিন।</p>
+
+          <div class="prompt-grid">
+            <button class="prompt-card" data-prompt="সহজ ভাষায় বুঝিয়ে বলো AI কীভাবে কাজ করে।">
+              <span class="prompt-title">সহজ ব্যাখ্যা</span>
+              <span class="prompt-desc">AI কীভাবে কাজ করে তা সহজ উদাহরণে জানুন</span>
+            </button>
+            <button class="prompt-card" data-prompt="পড়াশোনা গুছিয়ে নেওয়ার জন্য একটি সুন্দর দৈনিক রুটিন তৈরি করে দাও।">
+              <span class="prompt-title">স্টাডি প্ল্যান</span>
+              <span class="prompt-desc">পড়াশোনার জন্য কার্যকরী রুটিন তৈরি করুন</span>
+            </button>
+            <button class="prompt-card" data-prompt="Write a clean Python function to reverse a string and check palindromes.">
+              <span class="prompt-title">Python Coding</span>
+              <span class="prompt-desc">Clean Python code with clear explanation</span>
+            </button>
+            <button class="prompt-card" data-prompt="বাংলায় একটি সুন্দর অনুপ্রেরণামূলক ক্যাপশন বা অনুচ্ছেদ লিখে দাও।">
+              <span class="prompt-title">সৃজনশীল লেখা</span>
+              <span class="prompt-desc">সুন্দর বাংলা লেখা বা ক্যাপশন তৈরি করুন</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="messagesList" class="messages-list"></div>
+      </section>
+
+      <footer class="composer-wrapper">
+        <form id="chatForm" class="composer-box">
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="Noor AI Assistant-কে মেসেজ লিখুন..."
+            maxlength="8000"
+            aria-label="Message input"
+          ></textarea>
+          <button type="submit" id="sendBtn" class="send-btn" disabled title="Send message" aria-label="Send message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </form>
+        <div class="composer-hint">
+          Noor AI Assistant ভুল করতে পারে; গুরুত্বপূর্ণ তথ্য যাচাই করুন। ফ্রি-টিয়ার সীমাবদ্ধতা প্রযোজ্য।
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Noor AI Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="displayNameInput">আপনার নাম</label>
+          <input type="text" id="displayNameInput" placeholder="যেমন: মাহি" maxlength="40" />
+        </div>
+
+        <div class="form-group">
+          <label for="customInstructionInput">কাস্টম নির্দেশনা (ঐচ্ছিক)</label>
+          <textarea id="customInstructionInput" rows="3" placeholder="যেমন: সহজ বাংলায় গুছিয়ে উত্তর দাও।"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="temperatureRange">সৃজনশীলতা (Temperature): <span id="tempValue">0.7</span></label>
+          <input type="range" id="temperatureRange" min="0" max="1.4" step="0.1" value="0.7" />
+        </div>
+
+        <div class="danger-zone">
+          <button type="button" id="deleteAllChatsBtn" class="danger-btn">সব চ্যাট মুছে ফেলুন</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="saveSettingsBtn" class="primary-btn">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+    </html>
+              
