@@ -1,5 +1,6 @@
 import os
 import json
+import base64
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
@@ -26,13 +27,15 @@ class ChatRequest(BaseModel):
     message: str
     history: Optional[List[ChatItem]] = []
     memories: Optional[List[str]] = []
+    image_base64: Optional[str] = None
+    image_mime: Optional[str] = None
 
 
 BASE_SYSTEM_INSTRUCTION = (
     "You are Noor AI Assistant, a helpful, fast, clear, and polite bilingual assistant "
     "that replies naturally in Bengali or English matching the user's language. "
-    "Use any saved user memories naturally to give personalized, context-aware suggestions "
-    "without sounding robotic or repeating memory lists unnecessarily."
+    "Use any saved cross-chat conversation context naturally to give helpful, personalized answers "
+    "without sounding robotic. When an image is provided, examine it carefully and answer clearly."
 )
 
 MODEL_NAME = "gemini-3.5-flash-lite"
@@ -45,7 +48,7 @@ def build_system_instruction(memories: Optional[List[str]]) -> str:
     memory_lines = "\n".join(f"- {item}" for item in clean_memories[-30:])
     return (
         f"{BASE_SYSTEM_INSTRUCTION}\n\n"
-        f"Saved memories about the user across chats:\n{memory_lines}"
+        f"Previous conversation context across chats:\n{memory_lines}"
     )
 
 
@@ -56,7 +59,12 @@ def get_client() -> genai.Client:
     return genai.Client(api_key=api_key)
 
 
-def build_contents(history: Optional[List[ChatItem]], message: str):
+def build_contents(
+    history: Optional[List[ChatItem]],
+    message: str,
+    image_base64: Optional[str] = None,
+    image_mime: Optional[str] = None,
+):
     contents = []
     if history:
         for item in history[-16:]:
@@ -68,10 +76,24 @@ def build_contents(history: Optional[List[ChatItem]], message: str):
                         parts=[types.Part.from_text(text=item.content)],
                     )
                 )
+
+    user_parts = []
+    if image_base64:
+        try:
+            raw_b64 = image_base64.split(",", 1)[1] if "," in image_base64 else image_base64
+            img_bytes = base64.b64decode(raw_b64)
+            mime = image_mime if (image_mime and image_mime.startswith("image/")) else "image/jpeg"
+            user_parts.append(types.Part.from_bytes(data=img_bytes, mime_type=mime))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid image data: {exc}")
+
+    prompt_text = message.strip() if message and message.strip() else "এই ছবিটি বিশ্লেষণ করে বিস্তারিত বলো।"
+    user_parts.append(types.Part.from_text(text=prompt_text))
+
     contents.append(
         types.Content(
             role="user",
-            parts=[types.Part.from_text(text=message)],
+            parts=user_parts,
         )
     )
     return contents
@@ -87,10 +109,12 @@ def serve_home():
 
 @app.post("/api/chat")
 def chat_endpoint(req: ChatRequest):
-    if not req.message or not req.message.strip():
-        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    has_text = bool(req.message and req.message.strip())
+    has_img = bool(req.image_base64 and req.image_base64.strip())
+    if not has_text and not has_img:
+        raise HTTPException(status_code=400, detail="Message or image is required.")
     client = get_client()
-    contents = build_contents(req.history, req.message.strip())
+    contents = build_contents(req.history, req.message or "", req.image_base64, req.image_mime)
     sys_inst = build_system_instruction(req.memories)
     response = client.models.generate_content(
         model=MODEL_NAME,
@@ -105,11 +129,13 @@ def chat_endpoint(req: ChatRequest):
 
 @app.post("/api/chat/stream")
 def chat_stream_endpoint(req: ChatRequest):
-    if not req.message or not req.message.strip():
-        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    has_text = bool(req.message and req.message.strip())
+    has_img = bool(req.image_base64 and req.image_base64.strip())
+    if not has_text and not has_img:
+        raise HTTPException(status_code=400, detail="Message or image is required.")
 
     client = get_client()
-    contents = build_contents(req.history, req.message.strip())
+    contents = build_contents(req.history, req.message or "", req.image_base64, req.image_mime)
     sys_inst = build_system_instruction(req.memories)
 
     def event_generator():
@@ -133,5 +159,4 @@ def chat_stream_endpoint(req: ChatRequest):
             yield f"data: {err_payload}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
-
-
+    
