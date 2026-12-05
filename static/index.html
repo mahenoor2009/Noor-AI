@@ -692,20 +692,7 @@
       editingIndex = null;
       saveState();
       renderAll();
-
-      const historyBeforeThis = session.messages.slice(0, idx);
-      await streamReply(session, updatedText, historyBeforeThis, existingImg, existingMime);
-    }
-
-    function renderSessions() {
-      sessionListEl.innerHTML = "";
-      state.sessions.forEach(s => {
-        const card = document.createElement("div");
-        card.className = `session-card ${s.id === state.activeId ? "active" : ""}`;
-        card.onclick = () => selectSession(s.id);
-
-        const titleSpan = document.createElement("span");
-        titleSpan.className =       const historyBeforeThis = session.messages.slice(0, idx);
+          const historyBeforeThis = session.messages.slice(0, idx);
       await streamReply(session, updatedText, historyBeforeThis, existingImg, existingMime);
     }
 
