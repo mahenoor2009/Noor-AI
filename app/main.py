@@ -1,101 +1,118 @@
-import logging
-from pathlib import Path
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+import os
+import json
+from typing import List, Optional
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from google import genai
+from google.genai import types
 
-from app.ai_service import AIServiceError, gemini_service
-from app.config import settings
-from app.models import ChatRequest, ChatResponse, PublicConfigResponse
+app = FastAPI(title="Noor AI Assistant")
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+
+if os.path.isdir(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+class ChatItem(BaseModel):
+    role: str
+    content: str
+
+
+class ChatRequest(BaseModel):
+    message: str
+    history: Optional[List[ChatItem]] = []
+
+
+SYSTEM_INSTRUCTION = (
+    "You are Noor AI Assistant, a helpful, fast, clear, and polite bilingual assistant "
+    "that replies naturally in Bengali or English matching the user's language."
 )
-logger = logging.getLogger("noor_ai.main")
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-STATIC_DIR = BASE_DIR / "static"
-
-app = FastAPI(
-    title=settings.APP_NAME,
-    version=settings.APP_VERSION,
-    docs_url="/api/docs",
-    redoc_url=None,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type"],
-)
 
 
-@app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    return JSONResponse(
-        status_code=422,
-        content={"detail": "ইনপুট সঠিক নয়। অনুগ্রহ করে একটি বৈধ মেসেজ লিখুন।"},
-    )
+def get_client() -> genai.Client:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not configured.")
+    return genai.Client(api_key=api_key)
 
 
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    logger.exception("Unhandled error on %s", request.url.path)
-    return JSONResponse(
-        status_code=500,
-        content={"detail": "সার্ভারে একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"},
-    )
-
-
-@app.get("/api/health")
-async def health_check():
-    return {
-        "status": "ok",
-        "app": settings.APP_NAME,
-        "ai_ready": gemini_service.is_configured,
-    }
-
-
-@app.get("/api/config", response_model=PublicConfigResponse)
-async def get_public_config():
-    return PublicConfigResponse(
-        app_name=settings.APP_NAME,
-        short_name=settings.APP_SHORT_NAME,
-        model=settings.GEMINI_MODEL,
-        google_client_id=settings.GOOGLE_CLIENT_ID,
-        api_configured=gemini_service.is_configured,
-    )
-
-
-@app.post("/api/chat", response_model=ChatResponse)
-async def chat_endpoint(payload: ChatRequest):
-    try:
-        reply_text, used_model = await gemini_service.generate_reply(
-            message=payload.message,
-            history=payload.history,
-            custom_system_prompt=payload.system_prompt,
-            temperature=payload.temperature,
+def build_contents(history: Optional[List[ChatItem]], message: str):
+    contents = []
+    if history:
+        for item in history[-16:]:
+            role = "user" if item.role == "user" else "model"
+            if item.content and item.content.strip():
+                contents.append(
+                    types.Content(
+                        role=role,
+                        parts=[types.Part.from_text(text=item.content)],
+                    )
+                )
+    contents.append(
+        types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=message)],
         )
-        return ChatResponse(reply=reply_text, model_used=used_model)
-    except AIServiceError as exc:
-        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    )
+    return contents
 
 
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+@app.get("/")
+def serve_home():
+    index_path = os.path.join(STATIC_DIR, "index.html")
+    if os.path.isfile(index_path):
+        return FileResponse(index_path)
+    return {"status": "Noor AI backend running"}
 
 
-@app.get("/{full_path:path}")
-async def serve_spa(full_path: str):
-    if full_path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="API endpoint not found.")
-    index_file = STATIC_DIR / "index.html"
-    if not index_file.exists():
-        raise HTTPException(status_code=404, detail="Frontend index.html not found.")
-    return FileResponse(str(index_file))
-      
+@app.post("/api/chat")
+def chat_endpoint(req: ChatRequest):
+    if not req.message or not req.message.strip():
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+    client = get_client()
+    contents = build_contents(req.history, req.message.strip())
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=SYSTEM_INSTRUCTION,
+            temperature=0.7,
+        ),
+    )
+    return {"reply": response.text or ""}
+
+
+@app.post("/api/chat/stream")
+def chat_stream_endpoint(req: ChatRequest):
+    if not req.message or not req.message.strip():
+        raise HTTPException(status_code=400, detail="Message cannot be empty.")
+
+    client = get_client()
+    contents = build_contents(req.history, req.message.strip())
+
+    def event_generator():
+        try:
+            stream = client.models.generate_content_stream(
+                model="gemini-2.5-flash",
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTION,
+                    temperature=0.7,
+                ),
+            )
+            for chunk in stream:
+                text = getattr(chunk, "text", None)
+                if text:
+                    payload = json.dumps({"token": text}, ensure_ascii=False)
+                    yield f"data: {payload}\n\n"
+            yield "data: [DONE]\n\n"
+        except Exception as exc:
+            err_payload = json.dumps({"error": str(exc)}, ensure_ascii=False)
+            yield f"data: {err_payload}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
