@@ -1,211 +1,248 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Noor AI" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Noor AI Assistant</title>
-
-  <link rel="manifest" href="/static/manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.6/marked.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" defer></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-  <link rel="stylesheet" href="/static/styles.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #1e293b; padding: 14px 18px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.05rem; font-weight: 600; }
+    .clear-btn { background: #334155; color: #f8fafc; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
+    #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .bubble { padding: 11px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-size: 0.95rem; }
+    .user .bubble { background: #2563eb; color: #fff; border-bottom-right-radius: 4px; }
+    .assistant .bubble { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+    .actions { display: flex; gap: 8px; margin-top: 5px; }
+    .act-btn { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+    .act-btn:hover { background: #334155; color: #fff; }
+    .act-btn.del:hover { background: #991b1b; border-color: #ef4444; color: #fff; }
+    .edit-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .edit-box textarea { width: 100%; min-height: 64px; background: #0f172a; color: #fff; border: 1px solid #60a5fa; border-radius: 8px; padding: 8px; font-size: 0.9rem; }
+    .edit-btns { display: flex; gap: 8px; justify-content: flex-end; }
+    footer { background: #1e293b; padding: 12px; border-top: 1px solid #334155; display: flex; gap: 8px; }
+    #promptInput { flex: 1; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; resize: none; max-height: 120px; }
+    #sendBtn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 0 16px; font-weight: 600; cursor: pointer; }
+    #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+  <header>
+    <h1>Noor AI Assistant</h1>
+    <button class="clear-btn" onclick="clearAll()">সব মুছুন</button>
+  </header>
 
-    <aside id="sidebar" class="sidebar" aria-label="Chat History">
-      <div class="sidebar-header">
-        <div class="brand">
-          <div class="brand-logo" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#noorGrad)" />
-              <defs>
-                <linearGradient id="noorGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#38BDF8" />
-                  <stop offset="1" stop-color="#818CF8" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div class="brand-text">
-            <span class="brand-name">Noor AI</span>
-            <span class="brand-badge">APP</span>
-          </div>
-        </div>
-        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Close sidebar" aria-label="Close sidebar">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+  <div id="chat"></div>
 
-      <div class="sidebar-action">
-        <button id="newChatBtn" class="new-chat-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span>New Chat</span>
-        </button>
-      </div>
+  <footer>
+    <textarea id="promptInput" rows="1" placeholder="মেসেজ লিখুন..."></textarea>
+    <button id="sendBtn" onclick="handleSend()">পাঠান</button>
+  </footer>
 
-      <div class="history-section">
-        <div class="history-label">Saved Conversations</div>
-        <div id="chatHistoryList" class="chat-history-list" role="list"></div>
-      </div>
+  <script>
+    let messages = JSON.parse(localStorage.getItem("noor_messages_v1") || "[]");
+    let editingIndex = null;
+    let isGenerating = false;
 
-      <div class="sidebar-footer">
-        <div id="authContainer" class="auth-box"></div>
-        <button id="openSettingsBtn" class="footer-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-          <span>Settings</span>
-        </button>
-      </div>
-    </aside>
+    const chatEl = document.getElementById("chat");
+    const inputEl = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
 
-    <main class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="openSidebarBtn" class="icon-btn" title="Open menu" aria-label="Open menu">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="15" y2="18" />
-            </svg>
-          </button>
-          <div class="model-pill" id="modelBadge" title="Active AI Assistant">
-            <span class="status-dot"></span>
-            <span id="activeModelLabel">Noor AI Assistant</span>
-          </div>
-        </div>
+    function saveLocal() {
+      localStorage.setItem("noor_messages_v1", JSON.stringify(messages));
+    }
 
-        <div class="topbar-right">
-          <button id="clearChatBtn" class="icon-btn" title="Clear current conversation" aria-label="Clear chat">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6" />
-              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2" />
-            </svg>
-          </button>
-        </div>
-      </header>
+    function clearAll() {
+      if (isGenerating) return;
+      messages = [];
+      editingIndex = null;
+      saveLocal();
+      renderChat();
+    }
 
-      <section id="chatViewport" class="chat-viewport" aria-live="polite">
-        <div id="welcomeScreen" class="welcome-screen">
-          <div class="welcome-orb">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#welcomeGrad)" />
-              <defs>
-                <linearGradient id="welcomeGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#38BDF8" />
-                  <stop offset="1" stop-color="#A855F7" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <h1>Noor AI Assistant-এ স্বাগতম</h1>
-          <p class="welcome-sub">বাংলা বা English-এ যেকোনো প্রশ্ন করুন — পড়াশোনা, লেখালেখি, কোডিং বা যেকোনো বিষয়ে সাহায্য নিন।</p>
+    function deleteMessage(idx) {
+      if (isGenerating) return;
+      messages.splice(idx, 1);
+      if (editingIndex === idx) editingIndex = null;
+      saveLocal();
+      renderChat();
+    }
 
-          <div class="prompt-grid">
-            <button class="prompt-card" data-prompt="সহজ ভাষায় বুঝিয়ে বলো AI কীভাবে কাজ করে।">
-              <span class="prompt-title">সহজ ব্যাখ্যা</span>
-              <span class="prompt-desc">AI কীভাবে কাজ করে তা সহজ উদাহরণে জানুন</span>
-            </button>
-            <button class="prompt-card" data-prompt="পড়াশোনা গুছিয়ে নেওয়ার জন্য একটি সুন্দর দৈনিক রুটিন তৈরি করে দাও।">
-              <span class="prompt-title">স্টাডি প্ল্যান</span>
-              <span class="prompt-desc">পড়াশোনার জন্য কার্যকরী রুটিন তৈরি করুন</span>
-            </button>
-            <button class="prompt-card" data-prompt="Write a clean Python function to reverse a string and check palindromes.">
-              <span class="prompt-title">Python Coding</span>
-              <span class="prompt-desc">Clean Python code with clear explanation</span>
-            </button>
-            <button class="prompt-card" data-prompt="বাংলায় একটি সুন্দর অনুপ্রেরণামূলক ক্যাপশন বা অনুচ্ছেদ লিখে দাও।">
-              <span class="prompt-title">সৃজনশীল লেখা</span>
-              <span class="prompt-desc">সুন্দর বাংলা লেখা বা ক্যাপশন তৈরি করুন</span>
-            </button>
-          </div>
-        </div>
+    function startEdit(idx) {
+      if (isGenerating) return;
+      editingIndex = idx;
+      renderChat();
+    }
 
-        <div id="messagesList" class="messages-list"></div>
-      </section>
+    function cancelEdit() {
+      editingIndex = null;
+      renderChat();
+    }
 
-      <footer class="composer-wrapper">
-        <form id="chatForm" class="composer-box">
-          <textarea
-            id="messageInput"
-            rows="1"
-            placeholder="Noor AI Assistant-কে মেসেজ লিখুন..."
-            maxlength="8000"
-            aria-label="Message input"
-          ></textarea>
-          <button type="submit" id="sendBtn" class="send-btn" disabled title="Send message" aria-label="Send message">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="22" y1="2" x2="11" y2="13" />
-              <polygon points="22 2 15 22 11 13 2 9 22 2" />
-            </svg>
-          </button>
-        </form>
-        <div class="composer-hint">
-          Noor AI Assistant ভুল করতে পারে; গুরুত্বপূর্ণ তথ্য যাচাই করুন। ফ্রি-টিয়ার সীমাবদ্ধতা প্রযোজ্য।
-        </div>
-      </footer>
-    </main>
-  </div>
+    async function saveEdit(idx) {
+      if (isGenerating) return;
+      const box = document.getElementById(`edit-area-${idx}`);
+      const updatedText = (box ? box.value : "").trim();
+      if (!updatedText) return;
 
-  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="settingsTitle">Noor AI Settings</h2>
-        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close settings">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+      messages[idx].content = updatedText;
+      messages = messages.slice(0, idx + 1);
+      editingIndex = null;
+      saveLocal();
+      renderChat();
 
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="displayNameInput">আপনার নাম</label>
-          <input type="text" id="displayNameInput" placeholder="যেমন: মাহি" maxlength="40" />
-        </div>
+      const historyBeforeThis = messages.slice(0, idx);
+      await streamReply(updatedText, historyBeforeThis);
+    }
 
-        <div class="form-group">
-          <label for="customInstructionInput">কাস্টম নির্দেশনা (ঐচ্ছিক)</label>
-          <textarea id="customInstructionInput" rows="3" placeholder="যেমন: সহজ বাংলায় গুছিয়ে উত্তর দাও।"></textarea>
-        </div>
+    function renderChat() {
+      chatEl.innerHTML = "";
+      messages.forEach((msg, idx) => {
+        const row = document.createElement("div");
+        row.className = `msg-row ${msg.role}`;
 
-        <div class="form-group">
-          <label for="temperatureRange">সৃজনশীলতা (Temperature): <span id="tempValue">0.7</span></label>
-          <input type="range" id="temperatureRange" min="0" max="1.4" step="0.1" value="0.7" />
-        </div>
+        if (editingIndex === idx && msg.role === "user") {
+          const editBox = document.createElement("div");
+          editBox.className = "edit-box";
+          editBox.innerHTML = `
+            <textarea id="edit-area-${idx}">${escapeHtml(msg.content)}</textarea>
+            <div class="edit-btns">
+              <button class="act-btn" onclick="cancelEdit()">বাতিল</button>
+              <button class="act-btn" onclick="saveEdit(${idx})">সেভ ও নতুন উত্তর</button>
+            </div>
+          `;
+          row.appendChild(editBox);
+        } else {
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.textContent = msg.content;
+          row.appendChild(bubble);
 
-        <div class="danger-zone">
-          <button type="button" id="deleteAllChatsBtn" class="danger-btn">সব চ্যাট মুছে ফেলুন</button>
-        </div>
-      </div>
+          const actions = document.createElement("div");
+          actions.className = "actions";
 
-      <div class="modal-footer">
-        <button type="button" id="saveSettingsBtn" class="primary-btn">সেভ করুন</button>
-      </div>
-    </div>
-  </div>
+          if (msg.role === "user") {
+            const editBtn = document.createElement("button");
+            editBtn.className = "act-btn";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => startEdit(idx);
+            actions.appendChild(editBtn);
+          }
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+          const delBtn = document.createElement("button");
+          delBtn.className = "act-btn del";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => deleteMessage(idx);
+          actions.appendChild(delBtn);
 
-  <script src="/static/app.js"></script>
+          row.appendChild(actions);
+        }
+
+        chatEl.appendChild(row);
+      });
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function streamReply(userText, priorHistory) {
+      isGenerating = true;
+      sendBtn.disabled = true;
+
+      const assistantMsg = { role: "assistant", content: "" };
+      messages.push(assistantMsg);
+      const assistantIdx = messages.length - 1;
+      renderChat();
+
+      const bubbleNodes = chatEl.querySelectorAll(".bubble");
+      const targetBubble = bubbleNodes[assistantIdx];
+
+      try {
+        const res = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: userText,
+            history: priorHistory
+          })
+        });
+
+        if (!res.ok || !res.body) {
+          throw new Error("সার্ভার থেকে রেসপন্স পাওয়া যায়নি।");
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() || "";
+
+          for (const part of parts) {
+            const line = part.trim();
+            if (!line.startsWith("data:")) continue;
+            const dataStr = line.slice(5).trim();
+            if (dataStr === "[DONE]") break;
+
+            const parsed = JSON.parse(dataStr);
+            if (parsed.error) {
+              throw new Error(parsed.error);
+            }
+            if (parsed.token) {
+              messages[assistantIdx].content += parsed.token;
+              if (targetBubble) {
+                targetBubble.textContent = messages[assistantIdx].content;
+                chatEl.scrollTop = chatEl.scrollHeight;
+              }
+            }
+          }
+        }
+      } catch (err) {
+        messages[assistantIdx].content = `সমস্যা হয়েছে: ${err.message || "Failed to fetch"}`;
+      } finally {
+        isGenerating = false;
+        sendBtn.disabled = false;
+        saveLocal();
+        renderChat();
+      }
+    }
+
+    async function handleSend() {
+      if (isGenerating) return;
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const priorHistory = [...messages];
+      messages.push({ role: "user", content: text });
+      inputEl.value = "";
+      saveLocal();
+      renderChat();
+
+      await streamReply(text, priorHistory);
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    renderChat();
+  </script>
 </body>
-    </html>
-              
+  </html>
+  
