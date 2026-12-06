@@ -6,16 +6,16 @@
   <title>NOOR - Your AI assistant</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    html, body { height: 100dvh; max-height: 100dvh; overflow: hidden; background: #0c0c0e; color: #f4f4f6; }
+    html, body { height: 100dvh; max-height: 100dvh; overflow: hidden; background: #000000; color: #f4f4f6; }
     body { display: flex; flex-direction: column; }
-    header { background: #131316; padding: 11px 14px; border-bottom: 1px solid #26262c; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; z-index: 20; }
+    header { background: #09090b; padding: 11px 14px; border-bottom: 1px solid #1f1f24; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-shrink: 0; z-index: 20; }
     .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge { width: 34px; height: 34px; border-radius: 10px; background: #ffffff; color: #0c0c0e; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0; }
+    .brand-badge { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #93c5fd 0%, #3b82f6 55%, #e0f2fe 100%); color: #09090b; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; flex-shrink: 0; }
     .brand-title { font-size: 1rem; font-weight: 700; color: #ffffff; white-space: nowrap; }
-    .brand-sub { font-size: 0.74rem; color: #a1a1aa; white-space: nowrap; }
+    .brand-sub { font-size: 0.73rem; color: #a1a1aa; white-space: nowrap; }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .top-btn { background: #1c1c21; color: #f4f4f6; border: 1px solid #303038; padding: 7px 11px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
-    .top-btn.live-btn { background: #ffffff; color: #0c0c0e; font-weight: 700; }
+    .top-btn { background: #16161a; color: #f4f4f6; border: 1px solid #2a2a32; padding: 7px 11px; border-radius: 999px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .top-btn.sky-pill { background: #ffffff; color: #09090b; font-weight: 700; border: none; }
   </style>
 </head>
 <body>
@@ -24,16 +24,16 @@
       <div class="brand-badge">NR</div>
       <div>
         <div class="brand-title">NOOR</div>
-        <div class="brand-sub">Your AI assistant</div>
+        <div class="brand-sub">Sky Voice Assistant</div>
       </div>
     </div>
     <div class="header-right">
-      <button class="top-btn live-btn" onclick="openLiveVoice()">🎙️ Live</button>
+      <button class="top-btn sky-pill" onclick="openSkyScreen()">☁️ Voice</button>
       <button class="top-btn" onclick="toggleDrawer()">History</button>
       <button class="top-btn" onclick="createNewChat()">New</button>
     </div>
-  </header>
-    <div class="app-body">
+        </header>
+          <div class="app-body">
     <div id="backdrop" class="backdrop" onclick="closeDrawer()"></div>
     <aside id="historyDrawer" class="drawer">
       <div class="drawer-title">Chat History</div>
@@ -49,250 +49,192 @@
             <span id="previewName" class="preview-label">ছবি যুক্ত হয়েছে</span>
             <button type="button" class="remove-img-btn" onclick="clearSelectedImage()">×</button>
           </div>
-          <textarea id="promptInput" rows="1" placeholder="Ask NOOR anything..."></textarea>
+          <textarea id="promptInput" rows="1" placeholder="NOOR-কে জিজ্ঞাসা করুন..."></textarea>
           <div class="bottom-bar">
             <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
-            <button type="button" class="plus-btn" title="ছবি যুক্ত করুন" onclick="document.getElementById('imageInput').click()">+</button>
+            <button type="button" class="circle-plus" title="ছবি যুক্ত করুন" onclick="document.getElementById('imageInput').click()">+</button>
             <div class="right-tools">
-              <button type="button" class="icon-circle" title="Live Voice" onclick="openLiveVoice()">🎙️</button>
-              <button type="button" id="sendBtn" class="icon-circle send-solid" title="Send" onclick="handleSend()">➤</button>
+              <button type="button" class="circle-icon" title="Sky Voice" onclick="openSkyScreen()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </button>
+              <button type="button" id="sendBtn" class="circle-send" title="পাঠান" onclick="handleSend()">➤</button>
             </div>
           </div>
         </div>
-        <div class="disclaimer">AI can make mistakes. Check important information.</div>
+        <div class="guide-note">কথা বলতে বা শুনতে উপরে/ডানে Voice চাপুন • ছবি যুক্ত করতে + চাপুন</div>
       </div>
     </div>
 
-    <section id="liveVoiceScreen" class="live-screen">
-      <div class="ls-top">
-        <span class="ls-badge">NOOR LIVE VOICE</span>
-        <button type="button" class="ls-exit" onclick="closeLiveVoice()">✕</button>
+    <section id="skyScreen" class="sky-screen">
+      <div class="sky-top">
+        <button type="button" class="sky-round-btn" title="History" onclick="toggleDrawer()">☰</button>
+        <button type="button" class="sky-mode-chip" onclick="cycleVoiceTone()">
+          <span id="toneLabel">স্বাভাবিক কণ্ঠ</span>
+        </button>
       </div>
-      <div class="ls-center">
-        <div id="lsOrb" class="ls-orb">NR</div>
-        <div id="lsStatus" class="ls-status">কথা বলতে মাইক্রোফোনে চাপ দাও</div>
-        <div id="lsYouText" class="ls-line">তুমি যা বলবে তা এখানে আসবে...</div>
-        <div id="lsNoorText" class="ls-line noor-line">NOOR স্মুথলি কথা বলে উত্তর দেবে।</div>
+      <div class="sky-center">
+        <div id="skyOrb" class="sky-orb" onclick="toggleSkyMic()"></div>
+        <div id="skyStatus" class="sky-status">আকাশের সার্কেলে চাপ দিয়ে কথা বলুন</div>
+        <div id="skyGuide" class="sky-guide">স্পষ্ট বাংলা বা ইংরেজিতে প্রশ্ন করুন। NOOR সুন্দর ও সাবলীলভাবে উত্তর দেবে।</div>
+        <div id="skyTranscript" class="sky-bubble">আপনার কথা এখানে দেখা যাবে...</div>
+        <div id="skyAnswer" class="sky-bubble answer-bubble">NOOR-এর উত্তর এখানে আসবে...</div>
+        <div class="quick-chips">
+          <button type="button" class="chip-btn" onclick="askQuick('আজকের বিষয়টি সহজভাবে বুঝিয়ে বলো')">সহজে বুঝিয়ে বলো</button>
+          <button type="button" class="chip-btn" onclick="askQuick('একটি নতুন ইংরেজি শব্দ ও তার ব্যবহার শেখাও')">নতুন শব্দ শেখাও</button>
+          <button type="button" class="chip-btn" onclick="askQuick('আমাকে একটি অনুপ্রেরণামূলক কথা বলো')">অনুপ্রেরণা দাও</button>
+        </div>
       </div>
-      <div class="ls-bottom">
-        <button type="button" id="lsMicBtn" class="ls-mic" onclick="toggleLiveMic()">🎙️</button>
-        <button type="button" class="ls-mute" onclick="stopAllAudio()">🔇 থামাও</button>
+      <div class="sky-bottom">
+        <div class="sky-bar">
+          <button type="button" class="sky-bar-plus" title="ছবি যুক্ত করুন" onclick="document.getElementById('imageInput').click()">+</button>
+          <input id="skyTextInput" class="sky-bar-input" type="text" placeholder="NOOR-কে জিজ্ঞাসা করুন..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendSkyText();}" />
+          <button type="button" id="skyMicBtn" class="sky-bar-mic" title="মাইক্রোফোন" onclick="toggleSkyMic()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </button>
+          <button type="button" class="sky-bar-close" title="বন্ধ করুন" onclick="closeSkyScreen()">✕</button>
+        </div>
       </div>
     </section>
   </div>
-
-  <style>
+    <style>
     .app-body { display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; }
-    .drawer { position: fixed; top: 57px; left: 0; bottom: 0; width: 280px; max-width: 85vw; background: #131316; border-right: 1px solid #26262c; transform: translateX(-100%); transition: transform 0.2s ease; z-index: 30; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+    .drawer { position: fixed; top: 57px; left: 0; bottom: 0; width: 280px; max-width: 85vw; background: #0c0c0e; border-right: 1px solid #222228; transform: translateX(-100%); transition: transform 0.2s ease; z-index: 80; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
     .drawer.open { transform: translateX(0); }
     .drawer-title { font-size: 0.9rem; font-weight: 600; color: #ffffff; }
     .list-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .session-card { background: #1b1b20; border: 1px solid #2e2e36; border-radius: 10px; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .session-card.active { border-color: #ffffff; background: #25252c; }
+    .session-card { background: #16161a; border: 1px solid #27272f; border-radius: 10px; padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .session-card.active { border-color: #ffffff; background: #202026; }
     .card-open { flex: 1; min-width: 0; cursor: pointer; }
     .card-text { font-size: 0.84rem; color: #f4f4f6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-    .mini-btn { background: transparent; border: 1px solid #40404a; color: #d4d4d8; border-radius: 6px; padding: 2px 6px; font-size: 0.7rem; cursor: pointer; }
-    .backdrop { display: none; position: fixed; inset: 57px 0 0 0; background: rgba(0,0,0,0.65); z-index: 25; }
+    .mini-btn { background: transparent; border: 1px solid #3a3a44; color: #d4d4d8; border-radius: 6px; padding: 2px 6px; font-size: 0.7rem; cursor: pointer; }
+    .backdrop { display: none; position: fixed; inset: 57px 0 0 0; background: rgba(0,0,0,0.65); z-index: 75; }
     .backdrop.open { display: block; }
     .chat-column { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     #chat { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 14px; }
-    .welcome-card { align-self: flex-start; max-width: 90%; background: #19191d; border: 1px solid #2c2c34; color: #f4f4f6; padding: 13px 15px; border-radius: 16px; font-size: 0.94rem; line-height: 1.5; }
+    .welcome-card { align-self: flex-start; max-width: 90%; background: #141418; border: 1px solid #26262e; color: #f4f4f6; padding: 13px 15px; border-radius: 16px; font-size: 0.94rem; line-height: 1.5; }
     .msg-row { display: flex; flex-direction: column; max-width: 88%; }
     .msg-row.user { align-self: flex-end; align-items: flex-end; }
     .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
     .msg-img { max-width: 220px; max-height: 220px; border-radius: 12px; margin-bottom: 6px; object-fit: cover; }
     .bubble { padding: 11px 14px; border-radius: 16px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-size: 0.94rem; }
-    .user .bubble { background: #ffffff; color: #0c0c0e; font-weight: 500; }
-    .assistant .bubble { background: #19191d; color: #f4f4f6; border: 1px solid #2c2c34; }
+    .user .bubble { background: #ffffff; color: #09090b; font-weight: 500; }
+    .assistant .bubble { background: #141418; color: #f4f4f6; border: 1px solid #26262e; }
     .actions { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
-    .act-btn { background: transparent; border: 1px solid #35353e; color: #d4d4d8; padding: 3px 8px; border-radius: 7px; font-size: 0.74rem; cursor: pointer; }
+    .act-btn { background: transparent; border: 1px solid #30303a; color: #d4d4d8; padding: 3px 8px; border-radius: 7px; font-size: 0.74rem; cursor: pointer; }
     .edit-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-    .edit-box textarea { width: 100%; min-height: 60px; background: #0c0c0e; color: #fff; border: 1px solid #fff; border-radius: 10px; padding: 8px; }
+    .edit-box textarea { width: 100%; min-height: 60px; background: #09090b; color: #fff; border: 1px solid #fff; border-radius: 10px; padding: 8px; }
     .edit-btns { display: flex; gap: 8px; justify-content: flex-end; }
-    .composer-area { background: #0c0c0e; padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-    .composer-card { background: #19191d; border: 1px solid #2e2e36; border-radius: 22px; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 8px; }
-    .preview-bar { display: none; align-items: center; gap: 10px; background: #232329; border-radius: 12px; padding: 6px 10px; }
+    .composer-area { background: #000000; padding: 6px 12px calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .composer-card { background: #1a1a1f; border: 1px solid #2c2c35; border-radius: 24px; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+    .preview-bar { display: none; align-items: center; gap: 10px; background: #24242b; border-radius: 12px; padding: 6px 10px; }
     .preview-bar.show { display: flex; }
     .preview-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; }
     .preview-label { flex: 1; font-size: 0.8rem; color: #f4f4f6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .remove-img-btn { background: #34343d; color: #fff; border: none; border-radius: 8px; padding: 3px 8px; cursor: pointer; }
+    .remove-img-btn { background: #34343e; color: #fff; border: none; border-radius: 8px; padding: 3px 8px; cursor: pointer; }
     #promptInput { width: 100%; background: transparent; color: #ffffff; border: none; font-size: 0.95rem; resize: none; max-height: 110px; line-height: 1.45; }
-    #promptInput::placeholder { color: #9a9aa4; }
+    #promptInput::placeholder { color: #a1a1aa; }
     #promptInput:focus { outline: none; }
     .bottom-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .plus-btn { width: 36px; height: 36px; border-radius: 50%; background: #26262d; color: #ffffff; border: 1px solid #383842; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .circle-plus { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #e4e4e7; border: none; font-size: 1.35rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .right-tools { display: flex; align-items: center; gap: 8px; }
-    .icon-circle { width: 36px; height: 36px; border-radius: 50%; background: #26262d; color: #ffffff; border: 1px solid #383842; font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .icon-circle.send-solid { background: #ffffff; color: #0c0c0e; border: none; font-weight: 700; }
-    .disclaimer { text-align: center; font-size: 0.72rem; color: #8e8e98; }
-    .live-screen { display: none; position: fixed; inset: 0; background: #09090b; z-index: 60; flex-direction: column; justify-content: space-between; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); }
-    .live-screen.open { display: flex; }
-    .ls-top { display: flex; justify-content: space-between; align-items: center; }
-    .ls-badge { font-size: 0.78rem; letter-spacing: 1px; color: #d4d4d8; font-weight: 700; }
-    .ls-exit { background: #1a1a20; color: #ffffff; border: 1px solid #32323c; border-radius: 999px; padding: 6px 13px; font-size: 0.85rem; cursor: pointer; }
-    .ls-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
-    .ls-orb { width: 92px; height: 92px; border-radius: 50%; background: #ffffff; color: #09090b; font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease; }
-    .ls-orb.speaking { transform: scale(1.08); box-shadow: 0 0 0 18px rgba(255,255,255,0.14); }
-    .ls-status { font-size: 0.9rem; color: #e4e4e7; }
-    .ls-line { width: 100%; max-width: 440px; background: #141418; border: 1px solid #272730; border-radius: 14px; padding: 11px 13px; font-size: 0.88rem; color: #d4d4d8; min-height: 42px; }
-    .ls-line.noor-line { color: #ffffff; max-height: 150px; overflow-y: auto; }
-    .ls-bottom { display: flex; justify-content: center; align-items: center; gap: 16px; }
-    .ls-mic { width: 68px; height: 68px; border-radius: 50%; background: #ffffff; color: #09090b; border: none; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .ls-mic.active { box-shadow: 0 0 0 10px rgba(255,255,255,0.22); }
-    .ls-mute { background: #1a1a20; color: #f4f4f6; border: 1px solid #32323c; border-radius: 999px; padding: 10px 16px; font-size: 0.84rem; cursor: pointer; }
-          </style>
-    <script>
-    const STORAGE_KEY = "noor_chat_sessions_v10";
+    .circle-icon { width: 36px; height: 36px; border-radius: 50%; background: #26262e; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .circle-send { width: 36px; height: 36px; border-radius: 50%; background: #ffffff; color: #09090b; border: none; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .guide-note { text-align: center; font-size: 0.72rem; color: #8e8e98; }
+    .sky-screen { display: none; position: fixed; inset: 0; background: #000000; z-index: 60; flex-direction: column; justify-content: space-between; padding: 14px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .sky-screen.open { display: flex; }
+    .sky-top { display: flex; justify-content: space-between; align-items: center; }
+    .sky-round-btn { width: 42px; height: 42px; border-radius: 50%; background: #1a1a1f; color: #ffffff; border: 1px solid #2a2a32; font-size: 1.05rem; cursor: pointer; }
+    .sky-mode-chip { background: #1a1a1f; color: #e4e4e7; border: 1px solid #2e2e38; border-radius: 999px; padding: 7px 14px; font-size: 0.8rem; cursor: pointer; }
+    .sky-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; text-align: center; padding: 6px 0; overflow-y: auto; }
+    .sky-orb { width: 176px; height: 176px; border-radius: 50%; cursor: pointer; flex-shrink: 0; background: radial-gradient(circle at 52% 68%, rgba(255,255,255,0.96) 0%, rgba(240,249,255,0.85) 28%, rgba(186,230,253,0.35) 52%, transparent 72%), radial-gradient(circle at 28% 58%, rgba(255,255,255,0.75) 0%, transparent 45%), radial-gradient(circle at 75% 55%, rgba(255,255,255,0.7) 0%, transparent 42%), linear-gradient(180deg, #1d4ed8 0%, #3b82f6 44%, #93c5fd 78%, #eff6ff 100%); box-shadow: 0 0 36px rgba(59, 130, 246, 0.25); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .sky-orb.active { transform: scale(1.06); box-shadow: 0 0 48px rgba(147, 197, 253, 0.55); }
+    .sky-status { font-size: 0.9rem; color: #ffffff; font-weight: 600; }
+    .sky-guide { font-size: 0.78rem; color: #a1a1aa; max-width: 340px; line-height: 1.4; }
+    .sky-bubble { width: 100%; max-width: 420px; background: #141418; border: 1px solid #26262e; border-radius: 14px; padding: 9px 12px; font-size: 0.84rem; color: #d4d4d8; }
+    .sky-bubble.answer-bubble { color: #ffffff; border-color: #363642; max-height: 110px; overflow-y: auto; }
+    .quick-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 420px; margin-top: 2px; }
+    .chip-btn { background: #16161c; color: #e4e4e7; border: 1px solid #2c2c36; border-radius: 999px; padding: 6px 11px; font-size: 0.76rem; cursor: pointer; }
+    .chip-btn:hover { border-color: #ffffff; }
+    .sky-bottom { width: 100%; }
+    .sky-bar { background: #1a1a1f; border: 1px solid #2c2c35; border-radius: 999px; padding: 6px 8px; display: flex; align-items: center; gap: 8px; }
+    .sky-bar-plus { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #ffffff; border: none; font-size: 1.3rem; cursor: pointer; flex-shrink: 0; }
+    .sky-bar-input { flex: 1; min-width: 0; background: transparent; border: none; color: #ffffff; font-size: 0.9rem; outline: none; }
+    .sky-bar-input::placeholder { color: #a1a1aa; }
+    .sky-bar-mic { width: 36px; height: 36px; border-radius: 50%; background: #27272f; color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .sky-bar-mic.listening { background: #ffffff; color: #09090b; }
+    .sky-bar-close { width: 36px; height: 36px; border-radius: 50%; background: #ffffff; color: #09090b; border: none; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    </style>
+      <script>
+    const STORAGE_KEY = "noor_chat_sessions_v12";
+    const TONES = [{ label: "স্বাভাবিক কণ্ঠ", rate: 0.96, pitch: 1.12 }, { label: "শান্ত ও ধীর কণ্ঠ", rate: 0.88, pitch: 1.15 }, { label: "প্রাণবন্ত কণ্ঠ", rate: 1.04, pitch: 1.18 }];
+    let toneIdx = 0;
 
-    function makeSession(title = "New Chat") {
-      return { id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, messages: [] };
-    }
-
+    function makeSession(title = "New Chat") { return { id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, messages: [] }; }
     function loadState() {
       let sessions = [];
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw && Array.isArray(raw.sessions)) {
-          sessions = raw.sessions.filter(s => Array.isArray(s.messages) && s.messages.length > 0);
-        }
-      } catch (e) {}
+      try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); if (raw && Array.isArray(raw.sessions)) sessions = raw.sessions.filter(s => Array.isArray(s.messages) && s.messages.length > 0); } catch (e) {}
       const freshOnOpen = makeSession("New Chat");
       return { sessions: [freshOnOpen, ...sessions], activeId: freshOnOpen.id };
     }
 
-    let state = loadState(), editingIndex = null, isGenerating = false, pendingImage = null, recognition = null, isListening = false, liveVoiceOpen = false, currentAudio = null;
+    let state = loadState(), editingIndex = null, isGenerating = false, pendingImage = null, recognition = null, isListening = false, skyOpen = false, currentAudio = null;
     const chatEl = document.getElementById("chat"), inputEl = document.getElementById("promptInput"), sendBtn = document.getElementById("sendBtn");
     const sessionListEl = document.getElementById("sessionList"), drawerEl = document.getElementById("historyDrawer"), backdropEl = document.getElementById("backdrop");
     const previewBarEl = document.getElementById("previewBar"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput");
-    const liveScreenEl = document.getElementById("liveVoiceScreen"), lsOrbEl = document.getElementById("lsOrb"), lsStatusEl = document.getElementById("lsStatus"), lsYouTextEl = document.getElementById("lsYouText"), lsNoorTextEl = document.getElementById("lsNoorText"), lsMicBtnEl = document.getElementById("lsMicBtn");
+    const skyScreenEl = document.getElementById("skyScreen"), skyOrbEl = document.getElementById("skyOrb"), skyStatusEl = document.getElementById("skyStatus"), skyTranscriptEl = document.getElementById("skyTranscript"), skyAnswerEl = document.getElementById("skyAnswer"), skyTextInputEl = document.getElementById("skyTextInput"), skyMicBtnEl = document.getElementById("skyMicBtn"), toneLabelEl = document.getElementById("toneLabel");
 
+    function cycleVoiceTone() { toneIdx = (toneIdx + 1) % TONES.length; toneLabelEl.textContent = TONES[toneIdx].label; skyStatusEl.textContent = `${TONES[toneIdx].label} নির্বাচিত হয়েছে`; }
     function getActiveSession() { return state.sessions.find(s => s.id === state.activeId) || state.sessions[0]; }
-
     function saveState() {
       const nonEmpty = state.sessions.filter(s => s.id === state.activeId || (s.messages && s.messages.length > 0));
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessions: nonEmpty, activeId: state.activeId })); }
-      catch (e) {
-        const slim = nonEmpty.map(s => ({ ...s, messages: (s.messages || []).map(m => ({ role: m.role, content: m.content })) }));
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessions: slim, activeId: state.activeId })); } catch (e2) {}
-      }
+      catch (e) { const slim = nonEmpty.map(s => ({ ...s, messages: (s.messages || []).map(m => ({ role: m.role, content: m.content })) })); try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ sessions: slim, activeId: state.activeId })); } catch (e2) {} }
     }
 
-    function stopAllAudio() {
-      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      lsOrbEl.classList.remove("speaking");
-    }
+    function stopAudio() { if (currentAudio) { currentAudio.pause(); currentAudio = null; } if (window.speechSynthesis) window.speechSynthesis.cancel(); skyOrbEl.classList.remove("active"); }
 
-    function pickFemaleBrowserVoice(langPrefix) {
-      if (!window.speechSynthesis) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      const matching = voices.filter(v => (v.lang || "").toLowerCase().startsWith(langPrefix));
-      const femaleHint = matching.find(v => /female|woman|girl|zira|samantha|aria|google/i.test(v.name || ""));
-      return femaleHint || matching[0] || null;
-    }
-
-    async function speakSmoothFemale(text, fromLive = false) {
+    async function speakVoice(text, fromSky = false) {
       const clean = (text || "").replace(/[*#_`~]/g, "").replace(/\s+/g, " ").trim();
       if (!clean) return;
-      stopAllAudio();
-
+      stopAudio();
+      const cfg = TONES[toneIdx] || TONES[0];
       try {
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean })
-        });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean }) });
         if (res.ok) {
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          currentAudio = audio;
-          audio.onplay = () => {
-            lsOrbEl.classList.add("speaking");
-            if (fromLive) lsStatusEl.textContent = "NOOR কথা বলছে...";
-          };
-          audio.onended = () => {
-            URL.revokeObjectURL(url);
-            lsOrbEl.classList.remove("speaking");
-            if (fromLive) lsStatusEl.textContent = "আবার বলতে মাইক্রোফোনে চাপ দাও";
-          };
-          audio.onerror = () => {
-            URL.revokeObjectURL(url);
-            lsOrbEl.classList.remove("speaking");
-          };
-          await audio.play();
-          return;
+          const url = URL.createObjectURL(await res.blob());
+          const audio = new Audio(url); currentAudio = audio;
+          audio.onplay = () => { skyOrbEl.classList.add("active"); if (fromSky) skyStatusEl.textContent = "NOOR কথা বলছে..."; };
+          audio.onended = () => { URL.revokeObjectURL(url); skyOrbEl.classList.remove("active"); if (fromSky) skyStatusEl.textContent = "আবার বলতে আকাশের সার্কেলে চাপ দিন"; };
+          audio.onerror = () => { URL.revokeObjectURL(url); skyOrbEl.classList.remove("active"); };
+          await audio.play(); return;
         }
       } catch (e) {}
-
       if (window.speechSynthesis) {
-        const utter = new SpeechSynthesisUtterance(clean);
-        const isBn = /[অ-হ]/.test(clean);
-        utter.lang = isBn ? "bn-BD" : "en-US";
-        const v = pickFemaleBrowserVoice(isBn ? "bn" : "en");
-        if (v) utter.voice = v;
-        utter.rate = 0.96;
-        utter.pitch = 1.15;
-        utter.onstart = () => {
-          lsOrbEl.classList.add("speaking");
-          if (fromLive) lsStatusEl.textContent = "NOOR কথা বলছে...";
-        };
-        utter.onend = () => {
-          lsOrbEl.classList.remove("speaking");
-          if (fromLive) lsStatusEl.textContent = "আবার বলতে মাইক্রোফোনে চাপ দাও";
-        };
+        const utter = new SpeechSynthesisUtterance(clean); utter.lang = /[অ-হ]/.test(clean) ? "bn-BD" : "en-US"; utter.rate = cfg.rate; utter.pitch = cfg.pitch;
+        utter.onstart = () => { skyOrbEl.classList.add("active"); if (fromSky) skyStatusEl.textContent = "NOOR কথা বলছে..."; };
+        utter.onend = () => { skyOrbEl.classList.remove("active"); if (fromSky) skyStatusEl.textContent = "আবার বলতে আকাশের সার্কেলে চাপ দিন"; };
         window.speechSynthesis.speak(utter);
       }
     }
 
-    function openLiveVoice() {
-      liveVoiceOpen = true;
-      liveScreenEl.classList.add("open");
-      lsStatusEl.textContent = "কথা বলতে মাইক্রোফোনে চাপ দাও";
-    }
+    function openSkyScreen() { skyOpen = true; skyScreenEl.classList.add("open"); skyStatusEl.textContent = "আকাশের সার্কেলে চাপ দিয়ে কথা বলুন"; }
+    function closeSkyScreen() { skyOpen = false; if (recognition && isListening) recognition.stop(); stopAudio(); skyScreenEl.classList.remove("open"); renderAll(); }
 
-    function closeLiveVoice() {
-      liveVoiceOpen = false;
-      if (recognition && isListening) recognition.stop();
-      stopAllAudio();
-      liveScreenEl.classList.remove("open");
-      renderAll();
-    }
-
-    function toggleLiveMic() {
+    function toggleSkyMic() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { lsStatusEl.textContent = "Chrome ব্রাউজারে মাইক্রোফোন ব্যবহার করো।"; return; }
+      if (!SpeechRec) { skyStatusEl.textContent = "Chrome ব্রাউজারে মাইক্রোফোন ব্যবহার করুন।"; return; }
       if (isListening && recognition) { recognition.stop(); return; }
-      stopAllAudio();
-      recognition = new SpeechRec();
-      recognition.lang = "bn-BD";
-      recognition.interimResults = false;
-      recognition.onstart = () => {
-        isListening = true;
-        lsMicBtnEl.classList.add("active");
-        lsOrbEl.classList.add("speaking");
-        lsStatusEl.textContent = "শুনছি... কথা বলো";
-      };
-      recognition.onresult = async (event) => {
-        const spoken = (event.results[0] && event.results[0][0] && event.results[0][0].transcript) ? event.results[0][0].transcript.trim() : "";
-        if (!spoken) return;
-        lsYouTextEl.textContent = spoken;
-        lsStatusEl.textContent = "উত্তর তৈরি হচ্ছে...";
-        await sendMessageText(spoken, true);
-      };
-      recognition.onend = () => {
-        isListening = false;
-        lsMicBtnEl.classList.remove("active");
-        if (!currentAudio || currentAudio.paused) lsOrbEl.classList.remove("speaking");
-      };
-      recognition.onerror = () => {
-        isListening = false;
-        lsMicBtnEl.classList.remove("active");
-        lsOrbEl.classList.remove("speaking");
-        lsStatusEl.textContent = "আবার মাইক্রোফোনে চেপে বলো";
-      };
+      stopAudio();
+      recognition = new SpeechRec(); recognition.lang = "bn-BD"; recognition.interimResults = false;
+      recognition.onstart = () => { isListening = true; skyMicBtnEl.classList.add("listening"); skyOrbEl.classList.add("active"); skyStatusEl.textContent = "শুনছি... কথা বলুন"; };
+      recognition.onresult = async (ev) => { const spoken = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : ""; if (!spoken) return; skyTranscriptEl.textContent = spoken; skyStatusEl.textContent = "উত্তর তৈরি হচ্ছে..."; await sendMessageText(spoken, true); };
+      recognition.onend = () => { isListening = false; skyMicBtnEl.classList.remove("listening"); if (!currentAudio || currentAudio.paused) skyOrbEl.classList.remove("active"); };
+      recognition.onerror = () => { isListening = false; skyMicBtnEl.classList.remove("listening"); skyOrbEl.classList.remove("active"); skyStatusEl.textContent = "আবার মাইক্রোফোনে চাপ দিন"; };
       recognition.start();
     }
+
+    async function sendSkyText() { const t = skyTextInputEl.value.trim(); if (!t) return; skyTextInputEl.value = ""; skyTranscriptEl.textContent = t; skyStatusEl.textContent = "উত্তর তৈরি হচ্ছে..."; await sendMessageText(t, true); }
+    async function askQuick(promptText) { skyTranscriptEl.textContent = promptText; skyStatusEl.textContent = "উত্তর তৈরি হচ্ছে..."; await sendMessageText(promptText, true); }
 
     function compressImageFile(file, maxDim = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -301,10 +243,7 @@
           const img = new Image();
           img.onload = () => {
             let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
-              else { width = Math.round((width * maxDim) / height); height = maxDim; }
-            }
+            if (width > maxDim || height > maxDim) { if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; } else { width = Math.round((width * maxDim) / height); height = maxDim; } }
             const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
             canvas.getContext("2d").drawImage(img, 0, 0, width, height);
             resolve({ dataUrl: canvas.toDataURL("image/jpeg", quality), mime: "image/jpeg", name: file.name || "image.jpg" });
@@ -315,13 +254,7 @@
       });
     }
 
-    async function handleImageSelect(e) {
-      const file = e.target.files && e.target.files[0]; if (!file) return;
-      try { pendingImage = await compressImageFile(file); previewImgEl.src = pendingImage.dataUrl; previewNameEl.textContent = pendingImage.name; previewBarEl.classList.add("show"); }
-      catch (err) { alert("ছবি লোড করতে সমস্যা হয়েছে।"); }
-      imageInputEl.value = "";
-    }
-
+    async function handleImageSelect(e) { const file = e.target.files && e.target.files[0]; if (!file) return; try { pendingImage = await compressImageFile(file); previewImgEl.src = pendingImage.dataUrl; previewNameEl.textContent = pendingImage.name; previewBarEl.classList.add("show"); } catch (err) { alert("ছবি লোড করতে সমস্যা হয়েছে।"); } imageInputEl.value = ""; }
     function clearSelectedImage() { pendingImage = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewBarEl.classList.remove("show"); }
 
     function buildCrossChatContext(currentSessionId) {
@@ -337,24 +270,10 @@
 
     function toggleDrawer() { drawerEl.classList.toggle("open"); backdropEl.classList.toggle("open"); renderSessions(); }
     function closeDrawer() { drawerEl.classList.remove("open"); backdropEl.classList.remove("open"); }
-    function createNewChat() { if (isGenerating) return; stopAllAudio(); const fresh = makeSession("New Chat"); state.sessions.unshift(fresh); state.activeId = fresh.id; editingIndex = null; saveState(); closeDrawer(); renderAll(); }
-    function selectSession(id) { if (isGenerating) return; stopAllAudio(); state.activeId = id; editingIndex = null; saveState(); closeDrawer(); renderAll(); }
-
-    function renameSessionById(id, e) {
-      if (e) e.stopPropagation(); if (isGenerating) return;
-      const target = state.sessions.find(s => s.id === id); if (!target) return;
-      const nextName = prompt("নতুন নাম লিখুন:", target.title || "Chat");
-      if (nextName && nextName.trim()) { target.title = nextName.trim().slice(0, 36); saveState(); renderAll(); }
-    }
-
-    function deleteSessionById(id, e) {
-      if (e) e.stopPropagation(); if (isGenerating) return;
-      state.sessions = state.sessions.filter(s => s.id !== id);
-      if (state.sessions.length === 0) state.sessions.push(makeSession("New Chat"));
-      if (!state.sessions.some(s => s.id === state.activeId)) state.activeId = state.sessions[0].id;
-      editingIndex = null; saveState(); renderAll();
-    }
-
+    function createNewChat() { if (isGenerating) return; stopAudio(); const fresh = makeSession("New Chat"); state.sessions.unshift(fresh); state.activeId = fresh.id; editingIndex = null; saveState(); closeDrawer(); renderAll(); }
+    function selectSession(id) { if (isGenerating) return; stopAudio(); state.activeId = id; editingIndex = null; saveState(); closeDrawer(); renderAll(); }
+    function renameSessionById(id, e) { if (e) e.stopPropagation(); if (isGenerating) return; const target = state.sessions.find(s => s.id === id); if (!target) return; const nextName = prompt("নতুন নাম লিখুন:", target.title || "Chat"); if (nextName && nextName.trim()) { target.title = nextName.trim().slice(0, 36); saveState(); renderAll(); } }
+    function deleteSessionById(id, e) { if (e) e.stopPropagation(); if (isGenerating) return; state.sessions = state.sessions.filter(s => s.id !== id); if (state.sessions.length === 0) state.sessions.push(makeSession("New Chat")); if (!state.sessions.some(s => s.id === state.activeId)) state.activeId = state.sessions[0].id; editingIndex = null; saveState(); renderAll(); }
     function deleteMessage(idx) { if (isGenerating) return; const s = getActiveSession(); s.messages.splice(idx, 1); if (editingIndex === idx) editingIndex = null; saveState(); renderChat(); }
     function startEdit(idx) { if (isGenerating) return; editingIndex = idx; renderChat(); }
     function cancelEdit() { editingIndex = null; renderChat(); }
@@ -374,69 +293,30 @@
       sessionListEl.innerHTML = "";
       const items = state.sessions.filter(s => s.id === state.activeId || (s.messages && s.messages.length > 0));
       items.forEach(s => {
-        const card = document.createElement("div");
-        card.className = `session-card ${s.id === state.activeId ? "active" : ""}`;
-        const openArea = document.createElement("div");
-        openArea.className = "card-open";
-        openArea.onclick = () => selectSession(s.id);
-        const span = document.createElement("span");
-        span.className = "card-text"; span.textContent = s.title || "New Chat";
-        openArea.appendChild(span);
-
-        const btns = document.createElement("div");
-        btns.style.display = "flex"; btns.style.gap = "4px";
-        const renBtn = document.createElement("button");
-        renBtn.className = "mini-btn"; renBtn.textContent = "Rename"; renBtn.onclick = (e) => renameSessionById(s.id, e);
-        const delBtn = document.createElement("button");
-        delBtn.className = "mini-btn"; delBtn.textContent = "Delete"; delBtn.onclick = (e) => deleteSessionById(s.id, e);
-        btns.appendChild(renBtn); btns.appendChild(delBtn);
-        card.appendChild(openArea); card.appendChild(btns);
-        sessionListEl.appendChild(card);
+        const card = document.createElement("div"); card.className = `session-card ${s.id === state.activeId ? "active" : ""}`;
+        const openArea = document.createElement("div"); openArea.className = "card-open"; openArea.onclick = () => selectSession(s.id);
+        const span = document.createElement("span"); span.className = "card-text"; span.textContent = s.title || "New Chat"; openArea.appendChild(span);
+        const btns = document.createElement("div"); btns.style.display = "flex"; btns.style.gap = "4px";
+        const renBtn = document.createElement("button"); renBtn.className = "mini-btn"; renBtn.textContent = "Rename"; renBtn.onclick = (e) => renameSessionById(s.id, e);
+        const delBtn = document.createElement("button"); delBtn.className = "mini-btn"; delBtn.textContent = "Delete"; delBtn.onclick = (e) => deleteSessionById(s.id, e);
+        btns.appendChild(renBtn); btns.appendChild(delBtn); card.appendChild(openArea); card.appendChild(btns); sessionListEl.appendChild(card);
       });
     }
 
     function renderChat() {
-      const session = getActiveSession();
-      chatEl.innerHTML = "";
-      if (!session.messages.length) {
-        const hello = document.createElement("div");
-        hello.className = "welcome-card";
-        hello.textContent = "Hi! I'm NOOR. Ask me anything in English or বাংলা.";
-        chatEl.appendChild(hello);
-        return;
-      }
-
+      const session = getActiveSession(); chatEl.innerHTML = "";
+      if (!session.messages.length) { const hello = document.createElement("div"); hello.className = "welcome-card"; hello.textContent = "হাই! আমি নূর। কথা বলতে বা জানতে চাইলে প্রশ্ন করো, আর আকাশের ভয়েস স্ক্রিনে যেতে Voice চাপো।"; chatEl.appendChild(hello); return; }
       session.messages.forEach((msg, idx) => {
-        const row = document.createElement("div");
-        row.className = `msg-row ${msg.role}`;
+        const row = document.createElement("div"); row.className = `msg-row ${msg.role}`;
         if (editingIndex === idx && msg.role === "user") {
           row.innerHTML = `<div class="edit-box"><textarea id="edit-area-${idx}">${escapeHtml(msg.content)}</textarea><div class="edit-btns"><button class="act-btn" onclick="cancelEdit()">Cancel</button><button class="act-btn" onclick="saveEdit(${idx})">Save & Send</button></div></div>`;
         } else {
-          if (msg.imageData) {
-            const img = document.createElement("img");
-            img.className = "msg-img"; img.src = msg.imageData; img.alt = "Image";
-            row.appendChild(img);
-          }
-          if (msg.content) {
-            const bubble = document.createElement("div");
-            bubble.className = "bubble"; bubble.textContent = msg.content;
-            row.appendChild(bubble);
-          }
-          const actions = document.createElement("div");
-          actions.className = "actions";
-          if (msg.role === "assistant" && msg.content) {
-            const speakBtn = document.createElement("button");
-            speakBtn.className = "act-btn"; speakBtn.textContent = "🔊 Speak"; speakBtn.onclick = () => speakSmoothFemale(msg.content, false);
-            actions.appendChild(speakBtn);
-          }
-          if (msg.role === "user") {
-            const editBtn = document.createElement("button");
-            editBtn.className = "act-btn"; editBtn.textContent = "Edit"; editBtn.onclick = () => startEdit(idx);
-            actions.appendChild(editBtn);
-          }
-          const delBtn = document.createElement("button");
-          delBtn.className = "act-btn"; delBtn.textContent = "Delete"; delBtn.onclick = () => deleteMessage(idx);
-          actions.appendChild(delBtn);
+          if (msg.imageData) { const img = document.createElement("img"); img.className = "msg-img"; img.src = msg.imageData; img.alt = "Image"; row.appendChild(img); }
+          if (msg.content) { const bubble = document.createElement("div"); bubble.className = "bubble"; bubble.textContent = msg.content; row.appendChild(bubble); }
+          const actions = document.createElement("div"); actions.className = "actions";
+          if (msg.role === "assistant" && msg.content) { const speakBtn = document.createElement("button"); speakBtn.className = "act-btn"; speakBtn.textContent = "🔊 শুনুন"; speakBtn.onclick = () => speakVoice(msg.content, false); actions.appendChild(speakBtn); }
+          if (msg.role === "user") { const editBtn = document.createElement("button"); editBtn.className = "act-btn"; editBtn.textContent = "Edit"; editBtn.onclick = () => startEdit(idx); actions.appendChild(editBtn); }
+          const delBtn = document.createElement("button"); delBtn.className = "act-btn"; delBtn.textContent = "Delete"; delBtn.onclick = () => deleteMessage(idx); actions.appendChild(delBtn);
           row.appendChild(actions);
         }
         chatEl.appendChild(row);
@@ -450,55 +330,32 @@
     async function streamReply(session, userText, priorHistory, imageData = null, imageMime = null, speakAfter = false) {
       isGenerating = true; sendBtn.disabled = true;
       session.messages.push({ role: "assistant", content: "" });
-      const assistantIdx = session.messages.length - 1;
-      renderChat();
-      const bubbles = chatEl.querySelectorAll(".bubble");
-      const targetBubble = bubbles[bubbles.length - 1];
-      const memories = buildCrossChatContext(session.id);
+      const assistantIdx = session.messages.length - 1; renderChat();
+      const bubbles = chatEl.querySelectorAll(".bubble"), targetBubble = bubbles[bubbles.length - 1], memories = buildCrossChatContext(session.id);
 
       try {
-        const res = await fetch("/api/chat/stream", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: userText, history: priorHistory, memories, image_base64: imageData, image_mime: imageMime })
-        });
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: userText, history: priorHistory, memories, image_base64: imageData, image_mime: imageMime }) });
         if (!res.ok || !res.body) throw new Error("সার্ভার থেকে রেসপন্স পাওয়া যায়নি।");
-        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8");
-        let buffer = "";
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buffer = "";
         while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const parts = buffer.split("\n\n");
-          buffer = parts.pop() || "";
+          const { done, value } = await reader.read(); if (done) break;
+          buffer += decoder.decode(value, { stream: true }); const parts = buffer.split("\n\n"); buffer = parts.pop() || "";
           for (const part of parts) {
-            const line = part.trim();
-            if (!line.startsWith("data:")) continue;
-            const dataStr = line.slice(5).trim();
-            if (dataStr === "[DONE]") break;
-            const parsed = JSON.parse(dataStr);
-            if (parsed.error) throw new Error(parsed.error);
+            const line = part.trim(); if (!line.startsWith("data:")) continue;
+            const dataStr = line.slice(5).trim(); if (dataStr === "[DONE]") break;
+            const parsed = JSON.parse(dataStr); if (parsed.error) throw new Error(parsed.error);
             if (parsed.token) {
               session.messages[assistantIdx].content += parsed.token;
-              if (targetBubble && state.activeId === session.id) {
-                targetBubble.textContent = session.messages[assistantIdx].content;
-                chatEl.scrollTop = chatEl.scrollHeight;
-              }
-              if (speakAfter && liveVoiceOpen) {
-                lsNoorTextEl.textContent = session.messages[assistantIdx].content;
-              }
+              if (targetBubble && state.activeId === session.id) { targetBubble.textContent = session.messages[assistantIdx].content; chatEl.scrollTop = chatEl.scrollHeight; }
+              if (speakAfter && skyOpen) skyAnswerEl.textContent = session.messages[assistantIdx].content;
             }
           }
         }
         const finalReply = session.messages[assistantIdx].content;
-        if (speakAfter) {
-          lsNoorTextEl.textContent = finalReply;
-          await speakSmoothFemale(finalReply, liveVoiceOpen);
-        }
+        if (speakAfter) { skyAnswerEl.textContent = finalReply; await speakVoice(finalReply, skyOpen); }
       } catch (err) {
         const errMsg = `সমস্যা হয়েছে: ${err.message || "Failed to fetch"}`;
-        session.messages[assistantIdx].content = errMsg;
-        if (speakAfter) lsNoorTextEl.textContent = errMsg;
+        session.messages[assistantIdx].content = errMsg; if (speakAfter) skyAnswerEl.textContent = errMsg;
       } finally {
         isGenerating = false; sendBtn.disabled = false; saveState();
         if (state.activeId === session.id) renderAll(); else renderSessions();
@@ -517,10 +374,7 @@
       await streamReply(session, text, priorHistory, imgObj ? imgObj.dataUrl : null, imgObj ? imgObj.mime : null, speakAfter);
     }
 
-    async function handleSend() {
-      await sendMessageText(inputEl.value.trim(), false);
-    }
-
+    async function handleSend() { await sendMessageText(inputEl.value.trim(), false); }
     inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
     renderAll();
   </script>
