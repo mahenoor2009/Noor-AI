@@ -9,87 +9,42 @@
     html, body { height: 100dvh; max-height: 100dvh; overflow: hidden; background: #050816; color: #f8fafc; }
     body { display: flex; flex-direction: column; position: relative; }
 
-    .top-header {
-      padding: 12px 14px;
-      background: rgba(7, 11, 26, 0.92);
-      border-bottom: 1px solid rgba(59, 130, 246, 0.22);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      z-index: 25; flex-shrink: 0;
-    }
+    .top-header { padding: 11px 14px; background: rgba(7, 11, 26, 0.95); border-bottom: 1px solid rgba(59, 130, 246, 0.24); display: flex; align-items: center; justify-content: space-between; gap: 10px; z-index: 25; flex-shrink: 0; }
     .brand-left { display: flex; align-items: center; gap: 10px; }
-    .logo-ring {
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 1.5px solid #60a5fa;
-      background: radial-gradient(circle at 35% 30%, #1d4ed8, #060b1f 75%);
-      box-shadow: 0 0 16px rgba(59, 130, 246, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 1.05rem; color: #ffffff;
-    }
-    .brand-name { font-size: 1.02rem; font-weight: 800; letter-spacing: 0.4px; color: #ffffff; }
-    .brand-tag { font-size: 0.72rem; color: #93c5fd; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .circle-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      color: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
+    .menu-bars-btn { width: 36px; height: 36px; border-radius: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.35); color: #ffffff; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .logo-ring { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #60a5fa; background: radial-gradient(circle at 35% 30%, #1d4ed8, #060b1f 75%); box-shadow: 0 0 14px rgba(59, 130, 246, 0.45); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: #ffffff; }
+    .brand-name { font-size: 0.98rem; font-weight: 800; color: #ffffff; }
+    .brand-tag { font-size: 0.7rem; color: #93c5fd; }
+    .top-actions { display: flex; align-items: center; gap: 6px; position: relative; }
+    .circle-btn { width: 35px; height: 35px; border-radius: 50%; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.35); color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
 
-    .drawer {
-      position: fixed; top: 63px; left: 0; bottom: 0; width: 275px; max-width: 84vw;
-      background: #080d20; border-right: 1px solid rgba(96, 165, 250, 0.25);
-      transform: translateX(-100%); transition: transform 0.22s ease;
-      z-index: 50; padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
+    .three-dot-menu { display: none; position: fixed; top: 58px; right: 12px; width: 190px; background: #0b1228; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 14px; padding: 6px; z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 12px 28px rgba(0,0,0,0.65); }
+    .three-dot-menu.open { display: flex; }
+    .dot-item { background: transparent; border: none; color: #f8fafc; text-align: left; padding: 9px 11px; border-radius: 10px; font-size: 0.84rem; cursor: pointer; }
+    .dot-item:hover { background: rgba(37, 99, 235, 0.28); }
+
+    .drawer { position: fixed; top: 59px; left: 0; bottom: 0; width: 275px; max-width: 84vw; background: #080d20; border-right: 1px solid rgba(96, 165, 250, 0.28); transform: translateX(-100%); transition: transform 0.2s ease; z-index: 55; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .drawer.open { transform: translateX(0); }
     .drawer-head { display: flex; justify-content: space-between; align-items: center; }
     .drawer-title { font-size: 0.9rem; font-weight: 700; color: #ffffff; }
-    .new-pill {
-      background: #2563eb; color: #ffffff; border: none; border-radius: 999px;
-      padding: 5px 11px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
-    }
+    .new-pill { background: #2563eb; color: #ffffff; border: none; border-radius: 999px; padding: 5px 11px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
     .session-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-    .session-item {
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 12px; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    }
+    .session-item { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .session-item.active { border-color: #60a5fa; background: rgba(30, 58, 138, 0.35); }
     .session-open { flex: 1; min-width: 0; cursor: pointer; font-size: 0.84rem; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tiny-btn { background: transparent; border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; border-radius: 6px; padding: 2px 6px; font-size: 0.68rem; cursor: pointer; }
-    .backdrop { display: none; position: fixed; inset: 63px 0 0 0; background: rgba(2, 6, 23, 0.7); z-index: 45; }
+    .backdrop { display: none; position: fixed; inset: 59px 0 0 0; background: rgba(2, 6, 23, 0.65); z-index: 50; }
     .backdrop.open { display: block; }
 
-    .main-area {
-      flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 10px;
-      background:
-        radial-gradient(circle at 50% 14%, rgba(37, 99, 235, 0.28) 0%, rgba(5, 8, 22, 0) 52%),
-        linear-gradient(180deg, #070c22 0%, #050816 55%, #040611 100%);
-      display: flex; flex-direction: column; gap: 14px;
-    }
-
-    .hero-block { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 4px; }
-    .hero-orb {
-      width: 112px; height: 112px; border-radius: 50%;
-      border: 2px solid #7dd3fc;
-      background:
-        radial-gradient(circle at 35% 28%, rgba(125, 211, 252, 0.65), rgba(29, 78, 216, 0.35) 55%, rgba(6, 11, 31, 0.95) 85%);
-      box-shadow: 0 0 28px rgba(59, 130, 246, 0.55), inset 0 0 18px rgba(147, 197, 253, 0.45);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.3rem; font-weight: 800; color: #ffffff;
-    }
-    .hero-title { font-size: 1.35rem; font-weight: 800; color: #ffffff; }
-    .hero-sub { font-size: 0.85rem; color: #cbd5e1; }
+    .main-area { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 10px; background: radial-gradient(circle at 50% 14%, rgba(37, 99, 235, 0.28) 0%, rgba(5, 8, 22, 0) 52%), linear-gradient(180deg, #070c22 0%, #050816 55%, #040611 100%); display: flex; flex-direction: column; gap: 14px; }
+    .hero-block { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; padding-top: 2px; }
+    .hero-orb { width: 108px; height: 108px; border-radius: 50%; border: 2px solid #7dd3fc; background: radial-gradient(circle at 35% 28%, rgba(125, 211, 252, 0.65), rgba(29, 78, 216, 0.35) 55%, rgba(6, 11, 31, 0.95) 85%); box-shadow: 0 0 28px rgba(59, 130, 246, 0.55); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; color: #ffffff; }
+    .hero-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; }
+    .hero-sub { font-size: 0.84rem; color: #cbd5e1; }
     .hero-desc { font-size: 0.78rem; color: #94a3b8; max-width: 320px; line-height: 1.4; }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 2px; }
-    .cat-card {
-      background: rgba(11, 19, 46, 0.82);
-      border: 1px solid rgba(59, 130, 246, 0.38);
-      box-shadow: inset 0 0 14px rgba(37, 99, 235, 0.16);
-      border-radius: 14px; padding: 10px 11px;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      cursor: pointer; text-align: left;
-    }
+    .cards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .cat-card { background: rgba(11, 19, 46, 0.82); border: 1px solid rgba(59, 130, 246, 0.38); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: left; }
     .cat-card:hover { border-color: #93c5fd; }
     .cat-text-wrap { min-width: 0; }
     .cat-title { font-size: 0.8rem; font-weight: 700; color: #ffffff; line-height: 1.25; }
@@ -104,74 +59,43 @@
     .user .bubble { background: #3b82f6; color: #ffffff; font-weight: 500; }
     .assistant .bubble { background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1px solid rgba(96, 165, 250, 0.28); }
     .msg-actions { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
-    .act-btn { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.3); color: #e2e8f0; border-radius: 7px; padding: 3px 8px; font-size: 0.72rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .act-btn { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.3); color: #e2e8f0; border-radius: 7px; padding: 3px 8px; font-size: 0.72rem; cursor: pointer; }
 
-    .composer-wrap {
-      background: #050816; padding: 6px 12px 4px; flex-shrink: 0;
-      display: flex; flex-direction: column; gap: 6px;
-    }
+    .composer-wrap { background: #050816; padding: 6px 12px 4px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
     .preview-strip { display: none; align-items: center; gap: 8px; background: #111827; border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 12px; padding: 6px 10px; }
     .preview-strip.show { display: flex; }
     .preview-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
     .preview-name { flex: 1; font-size: 0.78rem; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .composer-pill {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 999px; padding: 5px 8px 5px 10px;
-      display: flex; align-items: center; gap: 8px;
-    }
+    .composer-pill { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 999px; padding: 5px 8px 5px 10px; display: flex; align-items: center; gap: 8px; }
     .plus-circle { width: 32px; height: 32px; border-radius: 50%; background: transparent; color: #e2e8f0; border: none; font-size: 1.35rem; cursor: pointer; flex-shrink: 0; }
     .input-field { flex: 1; min-width: 0; background: transparent; border: none; color: #ffffff; font-size: 0.9rem; outline: none; }
     .input-field::placeholder { color: #94a3b8; }
-    .mic-icon-btn {
-      width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #e2e8f0;
-      border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
-    .mic-icon-btn.active { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
-    .wave-send-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      box-shadow: 0 0 14px rgba(99, 102, 241, 0.5);
-      color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
-    }
+    .mic-icon-btn { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #e2e8f0; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .mic-icon-btn.active { background: rgba(59, 130, 246, 0.28); color: #93c5fd; }
+    .wave-send-btn { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); box-shadow: 0 0 14px rgba(99, 102, 241, 0.5); color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .footer-brand { text-align: center; font-size: 0.7rem; color: #94a3b8; }
 
-    .bottom-nav {
-      background: #060a1b; border-top: 1px solid rgba(59, 130, 246, 0.22);
-      padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex-shrink: 0;
-    }
-    .nav-tab {
-      background: transparent; border: none; color: #94a3b8;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 0.7rem; font-weight: 600; cursor: pointer; padding: 3px 0;
-    }
+    .bottom-nav { background: #060a1b; border-top: 1px solid rgba(59, 130, 246, 0.22); padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex-shrink: 0; }
+    .nav-tab { background: transparent; border: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.7rem; font-weight: 600; cursor: pointer; padding: 3px 0; }
     .nav-tab.active { color: #60a5fa; }
 
-    .voice-modal {
-      display: none; position: fixed; inset: 0; background: #050816; z-index: 70;
-      flex-direction: column; justify-content: space-between; padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
-    }
+    .voice-modal { display: none; position: fixed; inset: 0; background: #050816; z-index: 70; flex-direction: column; justify-content: space-between; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); }
     .voice-modal.open { display: flex; }
     .vm-top { display: flex; justify-content: space-between; align-items: center; }
     .vm-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-    .vm-orb {
-      width: 156px; height: 156px; border-radius: 50%; border: 2px solid #93c5fd;
-      background: radial-gradient(circle at 40% 30%, #60a5fa, #1e3a8a 65%, #060b1f 100%);
-      box-shadow: 0 0 42px rgba(59, 130, 246, 0.5);
-      display: flex; align-items: center; justify-content: center; font-size: 2.4rem; font-weight: 800; color: #fff; cursor: pointer;
-    }
-    .vm-orb.pulsing { transform: scale(1.06); box-shadow: 0 0 58px rgba(129, 140, 248, 0.75); }
+    .vm-orb { width: 152px; height: 152px; border-radius: 50%; border: 2px solid #93c5fd; background: radial-gradient(circle at 40% 30%, #60a5fa, #1e3a8a 65%, #060b1f 100%); box-shadow: 0 0 42px rgba(59, 130, 246, 0.5); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 800; color: #fff; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .vm-orb.pulsing { transform: scale(1.07); box-shadow: 0 0 60px rgba(129, 140, 248, 0.8); }
     .vm-status { font-size: 0.9rem; font-weight: 600; color: #f8fafc; }
     .vm-box { width: 100%; max-width: 420px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 14px; padding: 9px 12px; font-size: 0.84rem; color: #e2e8f0; max-height: 110px; overflow-y: auto; }
-    .vm-controls { display: flex; justify-content: center; gap: 12px; }
-    .vm-pill { background: #111827; color: #f8fafc; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 999px; padding: 9px 15px; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .vm-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .vm-pill { background: #111827; color: #f8fafc; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 999px; padding: 9px 14px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .vm-pill.solid { background: #3b82f6; border: none; font-weight: 700; }
   </style>
 </head>
 <body>
   <header class="top-header">
     <div class="brand-left">
+      <button type="button" class="menu-bars-btn" title="History Drawer" onclick="toggleDrawer()">≡</button>
       <div class="logo-ring">N</div>
       <div>
         <div class="brand-name">NOOR ✦</div>
@@ -179,12 +103,19 @@
       </div>
     </div>
     <div class="top-actions">
-      <button type="button" class="circle-btn" title="History" onclick="toggleDrawer()">↺</button>
       <button type="button" class="circle-btn" title="New Chat" onclick="startFreshChat()">✦</button>
+      <button type="button" class="circle-btn" title="More Options" onclick="toggleDotMenu()">⋮</button>
     </div>
   </header>
 
-  <div id="backdrop" class="backdrop" onclick="closeDrawer()"></div>
+  <div id="dotMenu" class="three-dot-menu">
+    <button type="button" class="dot-item" onclick="closeDotMenu();toggleDrawer();">☰ Chat History</button>
+    <button type="button" class="dot-item" onclick="closeDotMenu();startFreshChat();">✦ New Chat</button>
+    <button type="button" class="dot-item" onclick="closeDotMenu();openVoiceModal();">🎙️ Live Voice Chat</button>
+    <button type="button" class="dot-item" onclick="closeDotMenu();switchTab('settings');">⚙ Voice Settings</button>
+  </div>
+
+  <div id="backdrop" class="backdrop" onclick="closeAllOverlays()"></div>
   <aside id="drawer" class="drawer">
     <div class="drawer-head">
       <span class="drawer-title">Chat History</span>
@@ -205,8 +136,8 @@
       <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="onImagePick(event)" />
       <button type="button" class="plus-circle" title="ছবি যুক্ত করুন" onclick="document.getElementById('imageInput').click()">+</button>
       <input id="promptInput" class="input-field" type="text" placeholder="Ask NOOR anything..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendOrVoice();}" />
-      <button type="button" id="dictateBtn" class="mic-icon-btn" title="কথা বলুন" onclick="toggleDictation()">
-        <svg id="micActiveSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+      <button type="button" id="dictateBtn" class="mic-icon-btn" title="কথা বলে লিখুন" onclick="toggleDictation()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       </button>
       <button type="button" id="waveActionBtn" class="wave-send-btn" title="Live Voice / Send" onclick="handleSendOrVoice()">
         <svg id="waveSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="9" x2="5" y2="15"/><line x1="9.5" y1="5" x2="9.5" y2="19"/><line x1="14" y1="7" x2="14" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="14"/></svg>
@@ -217,18 +148,10 @@
   </div>
 
   <nav class="bottom-nav">
-    <button type="button" id="tabHome" class="nav-tab active" onclick="switchTab('home')">
-      <span>⌂</span><span>Home</span>
-    </button>
-    <button type="button" id="tabChats" class="nav-tab" onclick="switchTab('chats')">
-      <span>💬</span><span>Chats</span>
-    </button>
-    <button type="button" id="tabExplore" class="nav-tab" onclick="switchTab('explore')">
-      <span>🧭</span><span>Explore</span>
-    </button>
-    <button type="button" id="tabSettings" class="nav-tab" onclick="switchTab('settings')">
-      <span>⚙</span><span>Settings</span>
-    </button>
+    <button type="button" id="tabHome" class="nav-tab active" onclick="switchTab('home')"><span>⌂</span><span>Home</span></button>
+    <button type="button" id="tabChats" class="nav-tab" onclick="switchTab('chats')"><span>💬</span><span>Chats</span></button>
+    <button type="button" id="tabExplore" class="nav-tab" onclick="switchTab('explore')"><span>🧭</span><span>Explore</span></button>
+    <button type="button" id="tabSettings" class="nav-tab" onclick="switchTab('settings')"><span>⚙</span><span>Settings</span></button>
   </nav>
 
   <section id="voiceModal" class="voice-modal">
@@ -238,26 +161,26 @@
       <button type="button" class="circle-btn" title="Settings" onclick="closeVoiceModal();switchTab('settings');">⚙</button>
     </div>
     <div class="vm-center">
-      <div id="vmOrb" class="vm-orb" onclick="toggleLiveConversation()">N</div>
-      <div id="vmStatus" class="vm-status">কথা বলতে অরবে চাপ দিন • মাঝে বললে NOOR থামবে</div>
+      <div id="vmOrb" class="vm-orb" onclick="startVoiceTurn()">N</div>
+      <div id="vmStatus" class="vm-status">অরবে বা 'কথা বলুন' বাটনে চাপ দিয়ে কথা বলুন</div>
       <div id="vmHeard" class="vm-box">আপনার কথা এখানে দেখা যাবে...</div>
-      <div id="vmReply" class="vm-box">NOOR স্বাভাবিকভাবে কথা বলে উত্তর দেবে।</div>
+      <div id="vmReply" class="vm-box">NOOR সাথে সাথে পরিষ্কার কণ্ঠে উত্তর দেবে।</div>
     </div>
     <div class="vm-controls">
-      <button type="button" id="vmLiveBtn" class="vm-pill solid" onclick="toggleLiveConversation()">
+      <button type="button" id="vmTalkBtn" class="vm-pill solid" onclick="startVoiceTurn()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>লাইভ চালু</span>
+        <span>কথা বলুন</span>
       </button>
       <button type="button" class="vm-pill" title="কথা বন্ধ করুন" onclick="stopSpeechOnly()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>কথা বন্ধ</span>
+        <span>বন্ধ করুন</span>
       </button>
     </div>
-    </section>
-    <script>
-    const STORE_KEY = "noor_studio_v1";
+  </section>                                                                                                                                                                                 </section>
+       <script>
+    const STORE_KEY = "noor_studio_v3";
     const CATEGORIES = [
-      { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ উদাহরণসহ বুঝিয়ে দাও।" },
+      { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
       { title: "Coding & Technology", sub: "Code & solve", prompt: "সহজ ভাষায় ওয়েব ডেভেলপমেন্টের একটি দরকারি টিপস দাও।" },
       { title: "Image & Vision", sub: "Analyze images", prompt: "ছবি বিশ্লেষণ করে কীভাবে সেরা উত্তর পাওয়া যায় তা বলো।" },
@@ -277,11 +200,11 @@
       return { chats: [fresh, ...chats], activeId: fresh.id, prefs };
     }
 
-    let state = loadStore(), activeTab = "home", isGenerating = false, pendingImg = null, recognition = null, isDictating = false, isLiveMode = false, currentAudio = null;
+    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, isListening = false, currentAudio = null, activeController = null;
     const mainAreaEl = document.getElementById("mainArea"), promptInputEl = document.getElementById("promptInput"), waveSvgEl = document.getElementById("waveSvg"), sendSvgEl = document.getElementById("sendSvg");
-    const drawerEl = document.getElementById("drawer"), backdropEl = document.getElementById("backdrop"), sessionListEl = document.getElementById("sessionList");
+    const drawerEl = document.getElementById("drawer"), dotMenuEl = document.getElementById("dotMenu"), backdropEl = document.getElementById("backdrop"), sessionListEl = document.getElementById("sessionList");
     const previewStripEl = document.getElementById("previewStrip"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput");
-    const voiceModalEl = document.getElementById("voiceModal"), vmOrbEl = document.getElementById("vmOrb"), vmStatusEl = document.getElementById("vmStatus"), vmHeardEl = document.getElementById("vmHeard"), vmReplyEl = document.getElementById("vmReply"), vmLiveBtnEl = document.getElementById("vmLiveBtn");
+    const voiceModalEl = document.getElementById("voiceModal"), vmOrbEl = document.getElementById("vmOrb"), vmStatusEl = document.getElementById("vmStatus"), vmHeardEl = document.getElementById("vmHeard"), vmReplyEl = document.getElementById("vmReply");
 
     function saveStore() {
       const nonEmpty = state.chats.filter(c => c.id === state.activeId || (c.messages && c.messages.length > 0));
@@ -291,11 +214,15 @@
     function syncInputIcon() { const hasAny = Boolean(promptInputEl.value.trim()) || Boolean(pendingImg); waveSvgEl.style.display = hasAny ? "none" : "block"; sendSvgEl.style.display = hasAny ? "block" : "none"; }
     promptInputEl.addEventListener("input", syncInputIcon);
 
-    function toggleDrawer() { drawerEl.classList.toggle("open"); backdropEl.classList.toggle("open"); renderDrawerList(); }
-    function closeDrawer() { drawerEl.classList.remove("open"); backdropEl.classList.remove("open"); }
-    function startFreshChat() { if (isGenerating) return; stopSpeechOnly(); const fresh = makeChat("New Chat"); state.chats.unshift(fresh); state.activeId = fresh.id; activeTab = "home"; saveStore(); closeDrawer(); renderScreen(); }
-    function openChatById(id) { if (isGenerating) return; stopSpeechOnly(); state.activeId = id; activeTab = "chats"; saveStore(); closeDrawer(); renderScreen(); }
-    function deleteChatById(id, e) { if (e) e.stopPropagation(); if (isGenerating) return; state.chats = state.chats.filter(c => c.id !== id); if (!state.chats.length) state.chats.push(makeChat("New Chat")); if (!state.chats.some(c => c.id === state.activeId)) state.activeId = state.chats[0].id; saveStore(); renderScreen(); }
+    function toggleDotMenu() { dotMenuEl.classList.toggle("open"); backdropEl.classList.toggle("open", dotMenuEl.classList.contains("open") || drawerEl.classList.contains("open")); }
+    function closeDotMenu() { dotMenuEl.classList.remove("open"); }
+    function toggleDrawer() { closeDotMenu(); drawerEl.classList.toggle("open"); backdropEl.classList.toggle("open", drawerEl.classList.contains("open")); renderDrawerList(); }
+    function closeAllOverlays() { drawerEl.classList.remove("open"); dotMenuEl.classList.remove("open"); backdropEl.classList.remove("open"); }
+
+    function cancelActiveStream() { if (activeController) { try { activeController.abort(); } catch (e) {} activeController = null; } }
+    function startFreshChat() { cancelActiveStream(); stopSpeechOnly(); const fresh = makeChat("New Chat"); state.chats.unshift(fresh); state.activeId = fresh.id; activeTab = "home"; saveStore(); closeAllOverlays(); renderScreen(); }
+    function openChatById(id) { cancelActiveStream(); stopSpeechOnly(); state.activeId = id; activeTab = "chats"; saveStore(); closeAllOverlays(); renderScreen(); }
+    function deleteChatById(id, e) { if (e) e.stopPropagation(); state.chats = state.chats.filter(c => c.id !== id); if (!state.chats.length) state.chats.push(makeChat("New Chat")); if (!state.chats.some(c => c.id === state.activeId)) state.activeId = state.chats[0].id; saveStore(); renderScreen(); }
 
     function switchTab(tabName) {
       activeTab = tabName;
@@ -303,65 +230,73 @@
       renderScreen();
     }
 
-    function stopSpeechOnly() { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; } if (window.speechSynthesis) window.speechSynthesis.cancel(); vmOrbEl.classList.remove("pulsing"); }
+    function stopSpeechOnly() { if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; } if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} } vmOrbEl.classList.remove("pulsing"); }
 
-    async function speakTextSmooth(rawText, fromVoiceModal = false) {
+    function speakBrowserFast(clean, speed, style, language, fromModal) {
+      if (!window.speechSynthesis) return;
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = language === "en" ? "en-US" : (language === "bn" ? "bn-BD" : (/[অ-হ]/.test(clean) ? "bn-BD" : "en-US"));
+      utter.rate = speed || 1.05; utter.pitch = style === "Warm" ? 1.14 : 1.08;
+      utter.onstart = () => { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; };
+      utter.onend = () => { vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; };
+      utter.onerror = () => { vmOrbEl.classList.remove("pulsing"); };
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function speakTextFast(rawText, fromModal = false) {
       const clean = (rawText || "").replace(/[*#_`~]/g, " ").replace(/\s+/g, " ").trim();
       if (!clean) return;
       stopSpeechOnly();
       const { speed, style, language } = state.prefs;
+      if (fromModal) speakBrowserFast(clean, speed, style, language, true);
       try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, speed, style, language }) });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 700), speed, style, language }) });
         if (res.ok) {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
           const url = URL.createObjectURL(await res.blob());
-          const audio = new Audio(url); audio.playbackRate = speed || 1.0; currentAudio = audio;
-          audio.onplay = () => { vmOrbEl.classList.add("pulsing"); if (fromVoiceModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; };
-          audio.onended = () => { URL.revokeObjectURL(url); vmOrbEl.classList.remove("pulsing"); if (fromVoiceModal) vmStatusEl.textContent = isLiveMode ? "শুনছি... কথা বলুন" : "আবার বলতে অরবে চাপ দিন"; };
+          const audio = new Audio(url); audio.playbackRate = speed || 1.05; currentAudio = audio;
+          audio.onplay = () => { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; };
+          audio.onended = () => { URL.revokeObjectURL(url); vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; };
           audio.onerror = () => { URL.revokeObjectURL(url); vmOrbEl.classList.remove("pulsing"); };
-          await audio.play(); return;
+          await audio.play();
         }
       } catch (e) {}
-      if (window.speechSynthesis) {
-        const utter = new SpeechSynthesisUtterance(clean); utter.lang = language === "en" ? "en-US" : (language === "bn" ? "bn-BD" : (/[অ-হ]/.test(clean) ? "bn-BD" : "en-US"));
-        utter.rate = speed || 1.0; utter.pitch = style === "Warm" ? 1.14 : 1.08;
-        utter.onstart = () => { vmOrbEl.classList.add("pulsing"); if (fromVoiceModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; };
-        utter.onend = () => { vmOrbEl.classList.remove("pulsing"); if (fromVoiceModal) vmStatusEl.textContent = isLiveMode ? "শুনছি... কথা বলুন" : "আবার বলতে অরবে চাপ দিন"; };
-        window.speechSynthesis.speak(utter);
-      }
     }
 
-    function openVoiceModal() { voiceModalEl.classList.add("open"); vmStatusEl.textContent = "কথা বলতে অরবে চাপ দিন • মাঝে বললে NOOR থামবে"; }
-    function closeVoiceModal() { isLiveMode = false; vmLiveBtnEl.classList.add("solid"); if (recognition) { try { recognition.stop(); } catch (e) {} } stopSpeechOnly(); voiceModalEl.classList.remove("open"); }
+    function openVoiceModal() { closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "কথা বলতে অরবে বা 'কথা বলুন' বাটনে চাপ দিন"; }
+    function closeVoiceModal() { if (recognition && isListening) { try { recognition.stop(); } catch (e) {} } isListening = false; cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
 
     function toggleDictation() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
-      if (isDictating && recognition) { recognition.stop(); return; }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert("এই ব্রাউজারে ভয়েস সাপোর্ট নেই (Chrome ব্যবহার করুন)।"); return; }
+      stopSpeechOnly();
+      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
       recognition = new SpeechRec(); recognition.lang = state.prefs.language === "en" ? "en-US" : "bn-BD"; recognition.interimResults = false;
-      recognition.onstart = () => { isDictating = true; document.getElementById("dictateBtn").classList.add("active"); };
-      recognition.onresult = (ev) => { const txt = ev.results[0][0].transcript || ""; promptInputEl.value = promptInputEl.value ? (promptInputEl.value + " " + txt) : txt; syncInputIcon(); promptInputEl.focus(); };
-      recognition.onend = () => { isDictating = false; document.getElementById("dictateBtn").classList.remove("active"); };
-      recognition.onerror = () => { isDictating = false; document.getElementById("dictateBtn").classList.remove("active"); };
-      recognition.start();
-    }
-
-    function toggleLiveConversation() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) { vmStatusEl.textContent = "Chrome ব্রাউজারে লাইভ ভয়েস ব্যবহার করুন।"; return; }
-      if (isLiveMode) { isLiveMode = false; vmOrbEl.classList.remove("pulsing"); vmStatusEl.textContent = "লাইভ ভয়েস বিরতিতে আছে"; if (recognition) { try { recognition.stop(); } catch (e) {} } return; }
-      isLiveMode = true; vmOrbEl.classList.add("pulsing"); vmStatusEl.textContent = "শুনছি... কথা বলুন";
-      recognition = new SpeechRec(); recognition.lang = state.prefs.language === "en" ? "en-US" : "bn-BD"; recognition.continuous = true; recognition.interimResults = true;
-      recognition.onspeechstart = () => { stopSpeechOnly(); vmOrbEl.classList.add("pulsing"); vmStatusEl.textContent = "আপনার কথা শুনছি..."; };
-      recognition.onresult = async (ev) => {
-        let finalTxt = "", interimTxt = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) { const piece = ev.results[i][0].transcript || ""; if (ev.results[i].isFinal) finalTxt += piece; else interimTxt += piece; }
-        if (interimTxt.trim()) { stopSpeechOnly(); vmHeardEl.textContent = interimTxt.trim(); }
-        if (finalTxt.trim()) { const spoken = finalTxt.trim(); vmHeardEl.textContent = spoken; vmStatusEl.textContent = "NOOR উত্তর তৈরি করছে..."; await sendPrompt(spoken, true); }
-      };
-      recognition.onerror = () => { if (isLiveMode) vmStatusEl.textContent = "মাইক্রোফোন পুনরায় চালু হচ্ছে..."; };
-      recognition.onend = () => { if (isLiveMode) { try { recognition.start(); } catch (e) {} } else vmOrbEl.classList.remove("pulsing"); };
+      recognition.onstart = () => { isListening = true; document.getElementById("dictateBtn").classList.add("active"); };
+      recognition.onresult = (ev) => { const txt = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : ""; if (txt) { promptInputEl.value = promptInputEl.value ? (promptInputEl.value + " " + txt) : txt; syncInputIcon(); promptInputEl.focus(); } };
+      recognition.onend = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); };
+      recognition.onerror = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); };
       try { recognition.start(); } catch (e) {}
     }
 
-    function compressImg(file, maxDim = 900, quality = 0.72) {
+    function startVoiceTurn() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { vmStatusEl.textContent = "Chrome ব্রাউজারে মাইক্রোফোন ব্যবহার করুন।"; return; }
+      stopSpeechOnly(); cancelActiveStream();
+      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
+      recognition = new SpeechRec(); recognition.lang = state.prefs.language === "en" ? "en-US" : "bn-BD"; recognition.continuous = false; recognition.interimResults = false;
+      recognition.onstart = () => { isListening = true; vmOrbEl.classList.add("pulsing"); vmStatusEl.textContent = "শুনছি... কথা বলুন"; };
+      recognition.onresult = async (ev) => {
+        const spoken = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : "";
+        if (!spoken) { vmStatusEl.textContent = "কথা স্পষ্ট হয়নি, আবার বলুন"; return; }
+        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "দ্রুত উত্তর আসছে..."; await sendPrompt(spoken, true);
+      };
+      recognition.onend = () => { isListening = false; if (!currentAudio || currentAudio.paused) vmOrbEl.classList.remove("pulsing"); };
+      recognition.onerror = () => { isListening = false; vmOrbEl.classList.remove("pulsing"); vmStatusEl.textContent = "আবার চাপ দিয়ে বলুন"; };
+      try { recognition.start(); } catch (e) { vmStatusEl.textContent = "আবার চাপ দিন"; }
+    }
+
+    function compressImg(file, maxDim = 800, quality = 0.7) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -381,37 +316,50 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-          function buildMemories(currId) {
+         function buildFastMemories(currId) {
       const list = [];
       for (const c of state.chats) {
         if (c.id === currId) continue;
-        const recent = (c.messages || []).slice(-4); if (!recent.length) continue;
-        list.push(`${c.title}: ${recent.map(m => `${m.role === "user" ? "User" : "NOOR"}: ${(m.content || "").slice(0, 140)}`).join(" | ")}`);
-        if (list.length >= 8) break;
+        const recent = (c.messages || []).slice(-2); if (!recent.length) continue;
+        list.push(`${c.title}: ${recent.map(m => `${m.role === "user" ? "U" : "N"}: ${(m.content || "").slice(0, 90)}`).join(" | ")}`);
+        if (list.length >= 4) break;
       }
       return list;
     }
 
     async function sendPrompt(text, fromModal = false) {
-      if (isGenerating) return;
       const imgObj = !fromModal && pendingImg ? { ...pendingImg } : null;
       if (!text && !imgObj) return;
-      const chat = getCurrentChat(), history = [...chat.messages];
+      cancelActiveStream();
+      const controller = new AbortController(); activeController = controller;
+
+      const chat = getCurrentChat();
+      const priorHistory = chat.messages.slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
       if (!chat.messages.length) chat.title = (text || "Image chat").slice(0, 28);
       chat.messages.push({ role: "user", content: text, imageData: imgObj ? imgObj.dataUrl : null, imageMime: imgObj ? imgObj.mime : null });
-      if (!fromModal) { promptInputEl.value = ""; clearImage(); activeTab = "chats"; }
+      chat.messages.push({ role: "assistant", content: "" });
+      const aIdx = chat.messages.length - 1;
+
+      if (!fromModal) { promptInputEl.value = ""; clearImage(); syncInputIcon(); activeTab = "chats"; }
       saveStore(); renderScreen();
 
-      isGenerating = true; chat.messages.push({ role: "assistant", content: "" });
-      const aIdx = chat.messages.length - 1; renderScreen();
-      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles[bubbles.length - 1];
+      let targetBubble = null;
+      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble");
+      if (bubbles.length) targetBubble = bubbles[bubbles.length - 1];
 
       try {
-        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text, history, memories: buildMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null }) });
-        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "";
+        const res = await fetch("/api/chat/stream", {
+          method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
+          body: JSON.stringify({ message: text, history: priorHistory, memories: buildFastMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null })
+        });
+        if (!res.ok || !res.body) throw new Error("Stream failed");
+
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8");
+        let buf = "";
         while (true) {
           const { done, value } = await reader.read(); if (done) break;
-          buf += decoder.decode(value, { stream: true }); const parts = buf.split("\n\n"); buf = parts.pop() || "";
+          buf += decoder.decode(value, { stream: true });
+          const parts = buf.split("\n\n"); buf = parts.pop() || "";
           for (const part of parts) {
             const line = part.trim(); if (!line.startsWith("data:")) continue;
             const dataStr = line.slice(5).trim(); if (dataStr === "[DONE]") break;
@@ -423,12 +371,19 @@
             }
           }
         }
-        const finalText = chat.messages[aIdx].content;
-        if (fromModal) { vmReplyEl.textContent = finalText; await speakTextSmooth(finalText, true); }
+        const finalText = chat.messages[aIdx].content || "উত্তর তৈরি হয়েছে।";
+        chat.messages[aIdx].content = finalText;
+        if (fromModal) { vmReplyEl.textContent = finalText; await speakTextFast(finalText, true); }
       } catch (err) {
-        chat.messages[aIdx].content = "দুঃখিত, এই মুহূর্তে উত্তর আনতে সমস্যা হয়েছে।";
-        if (fromModal) vmReplyEl.textContent = chat.messages[aIdx].content;
-      } finally { isGenerating = false; saveStore(); renderScreen(); }
+        if (err.name !== "AbortError") {
+          chat.messages[aIdx].content = "আবার চেষ্টা করুন, সংযোগ সাময়িক ধীর ছিল।";
+          if (fromModal) { vmReplyEl.textContent = chat.messages[aIdx].content; vmStatusEl.textContent = "আবার চাপ দিন"; }
+        }
+      } finally {
+        if (activeController === controller) activeController = null;
+        saveStore();
+        if (activeTab === "chats" && !fromModal && targetBubble) { targetBubble.textContent = chat.messages[aIdx].content; } else { renderScreen(); }
+      }
     }
 
     async function handleSendOrVoice() { const txt = promptInputEl.value.trim(); if (txt || pendingImg) await sendPrompt(txt, false); else openVoiceModal(); }
@@ -469,7 +424,7 @@
           if (m.content) { const b = document.createElement("div"); b.className = "bubble"; b.textContent = m.content; row.appendChild(b); }
           if (m.role === "assistant" && m.content) {
             const acts = document.createElement("div"); acts.className = "msg-actions";
-            const spk = document.createElement("button"); spk.type = "button"; spk.className = "act-btn"; spk.textContent = "শুনুন"; spk.onclick = () => speakTextSmooth(m.content, false);
+            const spk = document.createElement("button"); spk.type = "button"; spk.className = "act-btn"; spk.textContent = "শুনুন"; spk.onclick = () => speakTextFast(m.content, false);
             acts.appendChild(spk); row.appendChild(acts);
           }
           mainAreaEl.appendChild(row);
