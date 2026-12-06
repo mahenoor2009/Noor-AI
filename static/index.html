@@ -18,7 +18,7 @@
     .top-actions { display: flex; align-items: center; gap: 6px; position: relative; }
     .circle-btn { width: 35px; height: 35px; border-radius: 50%; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.35); color: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; }
 
-    .three-dot-menu { display: none; position: fixed; top: 58px; right: 12px; width: 190px; background: #0b1228; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 14px; padding: 6px; z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 12px 28px rgba(0,0,0,0.65); }
+    .three-dot-menu { display: none; position: fixed; top: 58px; right: 12px; width: 195px; background: #0b1228; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 14px; padding: 6px; z-index: 60; flex-direction: column; gap: 4px; box-shadow: 0 12px 28px rgba(0,0,0,0.65); }
     .three-dot-menu.open { display: flex; }
     .dot-item { background: transparent; border: none; color: #f8fafc; text-align: left; padding: 9px 11px; border-radius: 10px; font-size: 0.84rem; cursor: pointer; }
     .dot-item:hover { background: rgba(37, 99, 235, 0.28); }
@@ -51,15 +51,18 @@
     .cat-sub { font-size: 0.68rem; color: #93c5fd; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cat-arrow { color: #93c5fd; font-size: 0.9rem; font-weight: 700; flex-shrink: 0; }
 
-    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; user-select: none; -webkit-user-select: none; }
     .msg-row.user { align-self: flex-end; align-items: flex-end; }
     .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
     .msg-img { max-width: 210px; max-height: 210px; border-radius: 12px; margin-bottom: 6px; object-fit: cover; }
     .bubble { padding: 10px 13px; border-radius: 16px; font-size: 0.92rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
     .user .bubble { background: #3b82f6; color: #ffffff; font-weight: 500; }
     .assistant .bubble { background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1px solid rgba(96, 165, 250, 0.28); }
-    .msg-actions { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
-    .act-btn { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.3); color: #e2e8f0; border-radius: 7px; padding: 3px 8px; font-size: 0.72rem; cursor: pointer; }
+    .msg-actions { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
+    .act-btn { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0; border-radius: 8px; padding: 4px 8px; font-size: 0.74rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .edit-box { width: 100%; max-width: 340px; background: #0b1228; border: 1px solid #60a5fa; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+    .edit-textarea { width: 100%; min-height: 64px; background: #050816; color: #ffffff; border: 1px solid rgba(148,163,184,0.3); border-radius: 8px; padding: 7px; font-size: 0.86rem; resize: vertical; outline: none; }
+    .edit-btns { display: flex; justify-content: flex-end; gap: 6px; }
 
     .composer-wrap { background: #050816; padding: 6px 12px 4px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
     .preview-strip { display: none; align-items: center; gap: 8px; background: #111827; border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 12px; padding: 6px 10px; }
@@ -86,6 +89,7 @@
     .vm-orb { width: 152px; height: 152px; border-radius: 50%; border: 2px solid #93c5fd; background: radial-gradient(circle at 40% 30%, #60a5fa, #1e3a8a 65%, #060b1f 100%); box-shadow: 0 0 42px rgba(59, 130, 246, 0.5); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 800; color: #fff; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
     .vm-orb.pulsing { transform: scale(1.07); box-shadow: 0 0 60px rgba(129, 140, 248, 0.8); }
     .vm-status { font-size: 0.9rem; font-weight: 600; color: #f8fafc; }
+    .vm-sub { font-size: 0.76rem; color: #93c5fd; }
     .vm-box { width: 100%; max-width: 420px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 14px; padding: 9px 12px; font-size: 0.84rem; color: #e2e8f0; max-height: 110px; overflow-y: auto; }
     .vm-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .vm-pill { background: #111827; color: #f8fafc; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 999px; padding: 9px 14px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -163,8 +167,9 @@
     <div class="vm-center">
       <div id="vmOrb" class="vm-orb" onclick="startVoiceTurn()">N</div>
       <div id="vmStatus" class="vm-status">অরবে বা 'কথা বলুন' বাটনে চাপ দিয়ে কথা বলুন</div>
+      <div id="vmSub" class="vm-sub">ধাপ ১: বলুন → ধাপ ২: উত্তর দেখুন → ধাপ ৩: স্থিতিশীল কণ্ঠে শুনুন</div>
       <div id="vmHeard" class="vm-box">আপনার কথা এখানে দেখা যাবে...</div>
-      <div id="vmReply" class="vm-box">NOOR সাথে সাথে পরিষ্কার কণ্ঠে উত্তর দেবে।</div>
+      <div id="vmReply" class="vm-box">NOOR একটানা পরিষ্কার কণ্ঠে উত্তর দেবে।</div>
     </div>
     <div class="vm-controls">
       <button type="button" id="vmTalkBtn" class="vm-pill solid" onclick="startVoiceTurn()">
@@ -176,9 +181,9 @@
         <span>বন্ধ করুন</span>
       </button>
     </div>
-  </section>                                                                                                                                                                                 </section>
-       <script>
-    const STORE_KEY = "noor_studio_v3";
+  </section>
+    <script>
+    const STORE_KEY = "noor_studio_v5";
     const CATEGORIES = [
       { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
@@ -200,11 +205,14 @@
       return { chats: [fresh, ...chats], activeId: fresh.id, prefs };
     }
 
-    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, isListening = false, currentAudio = null, activeController = null;
+    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, isListening = false, currentAudio = null, activeController = null, editingIdx = null, speechSeq = 0;
     const mainAreaEl = document.getElementById("mainArea"), promptInputEl = document.getElementById("promptInput"), waveSvgEl = document.getElementById("waveSvg"), sendSvgEl = document.getElementById("sendSvg");
     const drawerEl = document.getElementById("drawer"), dotMenuEl = document.getElementById("dotMenu"), backdropEl = document.getElementById("backdrop"), sessionListEl = document.getElementById("sessionList");
     const previewStripEl = document.getElementById("previewStrip"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput");
     const voiceModalEl = document.getElementById("voiceModal"), vmOrbEl = document.getElementById("vmOrb"), vmStatusEl = document.getElementById("vmStatus"), vmHeardEl = document.getElementById("vmHeard"), vmReplyEl = document.getElementById("vmReply");
+
+    const PENCIL_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+    const DOUBLE_COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 
     function saveStore() {
       const nonEmpty = state.chats.filter(c => c.id === state.activeId || (c.messages && c.messages.length > 0));
@@ -220,57 +228,68 @@
     function closeAllOverlays() { drawerEl.classList.remove("open"); dotMenuEl.classList.remove("open"); backdropEl.classList.remove("open"); }
 
     function cancelActiveStream() { if (activeController) { try { activeController.abort(); } catch (e) {} activeController = null; } }
-    function startFreshChat() { cancelActiveStream(); stopSpeechOnly(); const fresh = makeChat("New Chat"); state.chats.unshift(fresh); state.activeId = fresh.id; activeTab = "home"; saveStore(); closeAllOverlays(); renderScreen(); }
-    function openChatById(id) { cancelActiveStream(); stopSpeechOnly(); state.activeId = id; activeTab = "chats"; saveStore(); closeAllOverlays(); renderScreen(); }
+    function startFreshChat() { editingIdx = null; cancelActiveStream(); stopSpeechOnly(); const fresh = makeChat("New Chat"); state.chats.unshift(fresh); state.activeId = fresh.id; activeTab = "home"; saveStore(); closeAllOverlays(); renderScreen(); }
+    function openChatById(id) { editingIdx = null; cancelActiveStream(); stopSpeechOnly(); state.activeId = id; activeTab = "chats"; saveStore(); closeAllOverlays(); renderScreen(); }
     function deleteChatById(id, e) { if (e) e.stopPropagation(); state.chats = state.chats.filter(c => c.id !== id); if (!state.chats.length) state.chats.push(makeChat("New Chat")); if (!state.chats.some(c => c.id === state.activeId)) state.activeId = state.chats[0].id; saveStore(); renderScreen(); }
 
     function switchTab(tabName) {
-      activeTab = tabName;
+      editingIdx = null; activeTab = tabName;
       ["home", "chats", "explore", "settings"].forEach(t => { const el = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)); if (el) el.classList.toggle("active", t === tabName); });
       renderScreen();
     }
 
-    function stopSpeechOnly() { if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; } if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} } vmOrbEl.classList.remove("pulsing"); }
+    function stopSpeechOnly() {
+      speechSeq += 1;
+      if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
+      if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      vmOrbEl.classList.remove("pulsing");
+    }
 
-    function speakBrowserFast(clean, speed, style, language, fromModal) {
-      if (!window.speechSynthesis) return;
+    function pickSteadyVoice(langCode) {
+      if (!window.speechSynthesis) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const prefix = langCode.slice(0, 2).toLowerCase();
+      return voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix) && /google|natural|female|priya|tanishaa|kalpana|bangla|bengali/i.test(v.name))
+        || voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix)) || voices[0];
+    }
+
+    async function speakTextSteady(rawText, fromModal = false) {
+      const clean = (rawText || "").replace(/[*#_`~]/g, " ").replace(/([।.!?])\s*/g, "$1 ").replace(/\s+/g, " ").trim();
+      if (!clean) return;
+      stopSpeechOnly();
+      const mySeq = speechSeq, { speed, style, language } = state.prefs;
+      const rateVal = Math.max(0.82, Math.min(1.15, Number(speed) || 1.0)), pitchVal = style === "Warm" ? 1.05 : 1.0;
+      try {
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 800), speed: rateVal, style, language }) });
+        if (mySeq !== speechSeq) return;
+        if (res.ok) {
+          const url = URL.createObjectURL(await res.blob());
+          if (mySeq !== speechSeq) { URL.revokeObjectURL(url); return; }
+          const audio = new Audio(url); audio.playbackRate = rateVal; currentAudio = audio;
+          audio.onplay = () => { if (mySeq === speechSeq) { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
+          audio.onended = () => { URL.revokeObjectURL(url); if (mySeq === speechSeq) { currentAudio = null; vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; } };
+          audio.onerror = () => { URL.revokeObjectURL(url); if (mySeq === speechSeq) { currentAudio = null; vmOrbEl.classList.remove("pulsing"); } };
+          await audio.play(); return;
+        }
+      } catch (e) {}
+      if (mySeq !== speechSeq || !window.speechSynthesis) return;
       const utter = new SpeechSynthesisUtterance(clean);
-      utter.lang = language === "en" ? "en-US" : (language === "bn" ? "bn-BD" : (/[অ-হ]/.test(clean) ? "bn-BD" : "en-US"));
-      utter.rate = speed || 1.05; utter.pitch = style === "Warm" ? 1.14 : 1.08;
-      utter.onstart = () => { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; };
-      utter.onend = () => { vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; };
-      utter.onerror = () => { vmOrbEl.classList.remove("pulsing"); };
+      const langCode = language === "en" ? "en-US" : (language === "bn" ? "bn-BD" : (/[অ-হ]/.test(clean) ? "bn-BD" : "en-US"));
+      utter.lang = langCode; const chosen = pickSteadyVoice(langCode); if (chosen) utter.voice = chosen;
+      utter.rate = rateVal; utter.pitch = pitchVal;
+      utter.onstart = () => { if (mySeq === speechSeq) { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
+      utter.onend = () => { if (mySeq === speechSeq) { vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; } };
+      utter.onerror = () => { if (mySeq === speechSeq) vmOrbEl.classList.remove("pulsing"); };
       window.speechSynthesis.speak(utter);
     }
 
-    async function speakTextFast(rawText, fromModal = false) {
-      const clean = (rawText || "").replace(/[*#_`~]/g, " ").replace(/\s+/g, " ").trim();
-      if (!clean) return;
-      stopSpeechOnly();
-      const { speed, style, language } = state.prefs;
-      if (fromModal) speakBrowserFast(clean, speed, style, language, true);
-      try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 700), speed, style, language }) });
-        if (res.ok) {
-          if (window.speechSynthesis) window.speechSynthesis.cancel();
-          const url = URL.createObjectURL(await res.blob());
-          const audio = new Audio(url); audio.playbackRate = speed || 1.05; currentAudio = audio;
-          audio.onplay = () => { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; };
-          audio.onended = () => { URL.revokeObjectURL(url); vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; };
-          audio.onerror = () => { URL.revokeObjectURL(url); vmOrbEl.classList.remove("pulsing"); };
-          await audio.play();
-        }
-      } catch (e) {}
-    }
-
-    function openVoiceModal() { closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "কথা বলতে অরবে বা 'কথা বলুন' বাটনে চাপ দিন"; }
+    function openVoiceModal() { closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "অরবে বা 'কথা বলুন' বাটনে চাপ দিয়ে কথা বলুন"; }
     function closeVoiceModal() { if (recognition && isListening) { try { recognition.stop(); } catch (e) {} } isListening = false; cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
 
     function toggleDictation() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { alert("এই ব্রাউজারে ভয়েস সাপোর্ট নেই (Chrome ব্যবহার করুন)।"); return; }
-      stopSpeechOnly();
-      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
+      stopSpeechOnly(); if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
       recognition = new SpeechRec(); recognition.lang = state.prefs.language === "en" ? "en-US" : "bn-BD"; recognition.interimResults = false;
       recognition.onstart = () => { isListening = true; document.getElementById("dictateBtn").classList.add("active"); };
       recognition.onresult = (ev) => { const txt = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : ""; if (txt) { promptInputEl.value = promptInputEl.value ? (promptInputEl.value + " " + txt) : txt; syncInputIcon(); promptInputEl.focus(); } };
@@ -280,16 +299,14 @@
     }
 
     function startVoiceTurn() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { vmStatusEl.textContent = "Chrome ব্রাউজারে মাইক্রোফোন ব্যবহার করুন।"; return; }
-      stopSpeechOnly(); cancelActiveStream();
-      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
+      stopSpeechOnly(); cancelActiveStream(); if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
       recognition = new SpeechRec(); recognition.lang = state.prefs.language === "en" ? "en-US" : "bn-BD"; recognition.continuous = false; recognition.interimResults = false;
       recognition.onstart = () => { isListening = true; vmOrbEl.classList.add("pulsing"); vmStatusEl.textContent = "শুনছি... কথা বলুন"; };
       recognition.onresult = async (ev) => {
         const spoken = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : "";
         if (!spoken) { vmStatusEl.textContent = "কথা স্পষ্ট হয়নি, আবার বলুন"; return; }
-        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "দ্রুত উত্তর আসছে..."; await sendPrompt(spoken, true);
+        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "উত্তর তৈরি হচ্ছে..."; await sendPrompt(spoken, true);
       };
       recognition.onend = () => { isListening = false; if (!currentAudio || currentAudio.paused) vmOrbEl.classList.remove("pulsing"); };
       recognition.onerror = () => { isListening = false; vmOrbEl.classList.remove("pulsing"); vmStatusEl.textContent = "আবার চাপ দিয়ে বলুন"; };
@@ -316,7 +333,40 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-         function buildFastMemories(currId) {
+    function copyTextValue(text, btnEl) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); }
+      else { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+      if (btnEl) { const prev = btnEl.innerHTML; btnEl.innerHTML = `${DOUBLE_COPY_SVG}<span>কপি হয়েছে</span>`; setTimeout(() => { btnEl.innerHTML = prev; }, 1100); }
+    }
+
+    async function saveEditedMessage(msgIndex, newText) {
+      const trimmed = (newText || "").trim(); if (!trimmed) return;
+      const chat = getCurrentChat(); cancelActiveStream(); stopSpeechOnly();
+      const priorHistory = chat.messages.slice(0, msgIndex).slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
+      chat.messages[msgIndex].content = trimmed; chat.messages.splice(msgIndex + 1); chat.messages.push({ role: "assistant", content: "" });
+      const aIdx = chat.messages.length - 1; editingIdx = null; saveStore(); renderScreen();
+      const controller = new AbortController(); activeController = controller;
+      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles.length ? bubbles[bubbles.length - 1] : null;
+      try {
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: trimmed, history: priorHistory, memories: buildFastMemories(chat.id) }) });
+        if (!res.ok || !res.body) throw new Error("Stream failed");
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "";
+        while (true) {
+          const { done, value } = await reader.read(); if (done) break;
+          buf += decoder.decode(value, { stream: true }); const parts = buf.split("\n\n"); buf = parts.pop() || "";
+          for (const part of parts) {
+            const line = part.trim(); if (!line.startsWith("data:")) continue;
+            const dataStr = line.slice(5).trim(); if (dataStr === "[DONE]") break;
+            const parsed = JSON.parse(dataStr);
+            if (parsed.token) { chat.messages[aIdx].content += parsed.token; if (targetBubble) { targetBubble.textContent = chat.messages[aIdx].content; mainAreaEl.scrollTop = mainAreaEl.scrollHeight; } }
+          }
+        }
+      } catch (e) { if (e.name !== "AbortError") chat.messages[aIdx].content = "আবার চেষ্টা করুন।"; }
+      finally { if (activeController === controller) activeController = null; saveStore(); renderScreen(); }
+    }
+
+    function buildFastMemories(currId) {
       const list = [];
       for (const c of state.chats) {
         if (c.id === currId) continue;
@@ -328,38 +378,22 @@
     }
 
     async function sendPrompt(text, fromModal = false) {
-      const imgObj = !fromModal && pendingImg ? { ...pendingImg } : null;
-      if (!text && !imgObj) return;
-      cancelActiveStream();
-      const controller = new AbortController(); activeController = controller;
-
-      const chat = getCurrentChat();
-      const priorHistory = chat.messages.slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
+      const imgObj = !fromModal && pendingImg ? { ...pendingImg } : null; if (!text && !imgObj) return;
+      editingIdx = null; cancelActiveStream(); const controller = new AbortController(); activeController = controller;
+      const chat = getCurrentChat(), priorHistory = chat.messages.slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
       if (!chat.messages.length) chat.title = (text || "Image chat").slice(0, 28);
       chat.messages.push({ role: "user", content: text, imageData: imgObj ? imgObj.dataUrl : null, imageMime: imgObj ? imgObj.mime : null });
-      chat.messages.push({ role: "assistant", content: "" });
-      const aIdx = chat.messages.length - 1;
-
+      chat.messages.push({ role: "assistant", content: "" }); const aIdx = chat.messages.length - 1;
       if (!fromModal) { promptInputEl.value = ""; clearImage(); syncInputIcon(); activeTab = "chats"; }
       saveStore(); renderScreen();
-
-      let targetBubble = null;
-      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble");
-      if (bubbles.length) targetBubble = bubbles[bubbles.length - 1];
-
+      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles.length ? bubbles[bubbles.length - 1] : null;
       try {
-        const res = await fetch("/api/chat/stream", {
-          method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-          body: JSON.stringify({ message: text, history: priorHistory, memories: buildFastMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null })
-        });
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: text, history: priorHistory, memories: buildFastMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null }) });
         if (!res.ok || !res.body) throw new Error("Stream failed");
-
-        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8");
-        let buf = "";
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "";
         while (true) {
           const { done, value } = await reader.read(); if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          const parts = buf.split("\n\n"); buf = parts.pop() || "";
+          buf += decoder.decode(value, { stream: true }); const parts = buf.split("\n\n"); buf = parts.pop() || "";
           for (const part of parts) {
             const line = part.trim(); if (!line.startsWith("data:")) continue;
             const dataStr = line.slice(5).trim(); if (dataStr === "[DONE]") break;
@@ -371,17 +405,12 @@
             }
           }
         }
-        const finalText = chat.messages[aIdx].content || "উত্তর তৈরি হয়েছে।";
-        chat.messages[aIdx].content = finalText;
-        if (fromModal) { vmReplyEl.textContent = finalText; await speakTextFast(finalText, true); }
+        const finalText = chat.messages[aIdx].content || "উত্তর তৈরি হয়েছে।"; chat.messages[aIdx].content = finalText;
+        if (fromModal) { vmReplyEl.textContent = finalText; await speakTextSteady(finalText, true); }
       } catch (err) {
-        if (err.name !== "AbortError") {
-          chat.messages[aIdx].content = "আবার চেষ্টা করুন, সংযোগ সাময়িক ধীর ছিল।";
-          if (fromModal) { vmReplyEl.textContent = chat.messages[aIdx].content; vmStatusEl.textContent = "আবার চাপ দিন"; }
-        }
+        if (err.name !== "AbortError") { chat.messages[aIdx].content = "আবার চেষ্টা করুন, সংযোগ সাময়িক ধীর ছিল।"; if (fromModal) { vmReplyEl.textContent = chat.messages[aIdx].content; vmStatusEl.textContent = "আবার চাপ দিন"; } }
       } finally {
-        if (activeController === controller) activeController = null;
-        saveStore();
+        if (activeController === controller) activeController = null; saveStore();
         if (activeTab === "chats" && !fromModal && targetBubble) { targetBubble.textContent = chat.messages[aIdx].content; } else { renderScreen(); }
       }
     }
@@ -400,14 +429,11 @@
     }
 
     function renderScreen() {
-      mainAreaEl.innerHTML = "";
-      const chat = getCurrentChat();
-
+      mainAreaEl.innerHTML = ""; const chat = getCurrentChat();
       if (activeTab === "home") {
         const hero = document.createElement("div"); hero.className = "hero-block";
         hero.innerHTML = `<div class="hero-orb">N</div><div class="hero-title">Hello, I'm NOOR! ♡</div><div class="hero-sub">Your Intelligent AI Assistant</div><div class="hero-desc">Ask questions, get help, explore ideas, and make your life easier.</div>`;
-        mainAreaEl.appendChild(hero);
-        const grid = document.createElement("div"); grid.className = "cards-grid";
+        mainAreaEl.appendChild(hero); const grid = document.createElement("div"); grid.className = "cards-grid";
         CATEGORIES.forEach(cat => {
           const btn = document.createElement("button"); btn.type = "button"; btn.className = "cat-card";
           btn.innerHTML = `<div class="cat-text-wrap"><div class="cat-title">${cat.title}</div><div class="cat-sub">${cat.sub}</div></div><span class="cat-arrow">›</span>`;
@@ -415,28 +441,39 @@
         });
         mainAreaEl.appendChild(grid); return;
       }
-
       if (activeTab === "chats") {
         if (!chat.messages.length) { mainAreaEl.innerHTML = `<div class="hero-block"><div class="hero-title">নতুন চ্যাট শুরু করুন</div><div class="hero-desc">নিচে লিখে, ছবি দিয়ে অথবা ভয়েস ওয়েভে চাপ দিয়ে NOOR-এর সাথে কথা বলুন।</div></div>`; return; }
-        chat.messages.forEach(m => {
+        chat.messages.forEach((m, idx) => {
           const row = document.createElement("div"); row.className = `msg-row ${m.role}`;
           if (m.imageData) { const img = document.createElement("img"); img.className = "msg-img"; img.src = m.imageData; row.appendChild(img); }
           if (m.content) { const b = document.createElement("div"); b.className = "bubble"; b.textContent = m.content; row.appendChild(b); }
-          if (m.role === "assistant" && m.content) {
+          if (m.role === "user" && editingIdx === idx) {
+            const box = document.createElement("div"); box.className = "edit-box";
+            const ta = document.createElement("textarea"); ta.className = "edit-textarea"; ta.value = m.content || "";
+            const eb = document.createElement("div"); eb.className = "edit-btns";
+            const cancelBtn = document.createElement("button"); cancelBtn.type = "button"; cancelBtn.className = "act-btn"; cancelBtn.textContent = "বাতিল"; cancelBtn.onclick = () => { editingIdx = null; renderScreen(); };
+            const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "new-pill"; saveBtn.textContent = "Save & Send"; saveBtn.onclick = () => saveEditedMessage(idx, ta.value);
+            eb.appendChild(cancelBtn); eb.appendChild(saveBtn); box.appendChild(ta); box.appendChild(eb); row.appendChild(box);
+          }
+          if (m.content) {
             const acts = document.createElement("div"); acts.className = "msg-actions";
-            const spk = document.createElement("button"); spk.type = "button"; spk.className = "act-btn"; spk.textContent = "শুনুন"; spk.onclick = () => speakTextFast(m.content, false);
-            acts.appendChild(spk); row.appendChild(acts);
+            if (m.role === "user") {
+              const editBtn = document.createElement("button"); editBtn.type = "button"; editBtn.className = "act-btn"; editBtn.title = "Edit"; editBtn.innerHTML = `${PENCIL_SVG}<span>Edit</span>`;
+              editBtn.onclick = () => { editingIdx = editingIdx === idx ? null : idx; renderScreen(); }; acts.appendChild(editBtn);
+            }
+            const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "act-btn"; copyBtn.title = "Copy"; copyBtn.innerHTML = `${DOUBLE_COPY_SVG}<span>Copy</span>`;
+            copyBtn.onclick = () => copyTextValue(m.content, copyBtn); acts.appendChild(copyBtn);
+            if (m.role === "assistant") { const spk = document.createElement("button"); spk.type = "button"; spk.className = "act-btn"; spk.textContent = "শুনুন"; spk.onclick = () => speakTextSteady(m.content, false); acts.appendChild(spk); }
+            row.appendChild(acts);
           }
           mainAreaEl.appendChild(row);
         });
         mainAreaEl.scrollTop = mainAreaEl.scrollHeight; return;
       }
-
       if (activeTab === "explore") {
         mainAreaEl.innerHTML = `<div class="hero-block"><div class="hero-title">NOOR Explore</div><div class="hero-desc">সহজে শেখা, লেখালেখি, ভয়েস কথোপকথন ও ছবি বিশ্লেষণ—সব এক জায়গায়।</div></div><div class="cards-grid">${CATEGORIES.map(c => `<button type="button" class="cat-card" onclick="sendPrompt('${c.prompt.replace(/'/g, "")}', false)"><div class="cat-text-wrap"><div class="cat-title">${c.title}</div><div class="cat-sub">${c.sub}</div></div><span class="cat-arrow">›</span></button>`).join("")}</div>`;
         return;
       }
-
       if (activeTab === "settings") {
         const box = document.createElement("div");
         box.style.cssText = "background:rgba(15,23,42,0.9);border:1px solid rgba(96,165,250,0.3);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;";
@@ -451,6 +488,9 @@
       }
     }
 
+    if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = () => pickSteadyVoice(state.prefs.language === "en" ? "en-US" : "bn-BD");
+    }
     renderDrawerList(); renderScreen(); syncInputIcon();
   </script>
 </body>
