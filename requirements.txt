@@ -3,7 +3,7 @@ uvicorn[standard]
 google-genai
 pydantic
 python-dotenv
-gTTS
+gTTS 
 
 
 
