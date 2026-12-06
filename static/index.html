@@ -7,403 +7,47 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body {
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
-      background: #0b0b0c;
-      color: #f5f5f5;
+      height: 100dvh; max-height: 100dvh; overflow: hidden;
+      background: #0b0b0c; color: #f5f5f5;
     }
-    body {
-      display: flex;
-      flex-direction: column;
-    }
+    body { display: flex; flex-direction: column; }
 
     header {
-      background: #111113;
-      padding: 11px 14px;
-      border-bottom: 1px solid #262629;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      z-index: 20;
+      background: #111113; padding: 11px 14px; border-bottom: 1px solid #262629;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      flex-shrink: 0; z-index: 20;
     }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #0b0b0c;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.85rem;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #ffffff; color: #0b0b0c; display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
     }
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .brand-title {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 0.76rem;
-      color: #b3b3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title { font-size: 1rem; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.75rem; color: #b3b3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      position: relative;
-      flex-shrink: 0;
-    }
+    .header-right { display: flex; align-items: center; gap: 6px; position: relative; flex-shrink: 0; }
     .top-btn {
-      background: #18181b;
-      color: #f5f5f5;
-      border: 1px solid #2e2e34;
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
+      background: #18181b; color: #f5f5f5; border: 1px solid #2e2e34;
+      padding: 7px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; cursor: pointer;
     }
     .top-btn:hover { background: #242429; }
-    .top-btn.menu-dot {
-      padding: 7px 10px;
-      border-radius: 10px;
-    }
+    .top-btn.menu-dot { padding: 7px 10px; border-radius: 10px; }
 
     .menu-dropdown {
-      display: none;
-      position: absolute;
-      top: 42px;
-      right: 0;
-      background: #141417;
-      border: 1px solid #2e2e34;
-      border-radius: 12px;
-      min-width: 195px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-      z-index: 40;
-      overflow: hidden;
+      display: none; position: absolute; top: 42px; right: 0;
+      background: #141417; border: 1px solid #2e2e34; border-radius: 12px;
+      min-width: 200px; box-shadow: 0 12px 28px rgba(0,0,0,0.65); z-index: 40; overflow: hidden;
     }
     .menu-dropdown.open { display: flex; flex-direction: column; }
     .menu-item {
-      background: transparent;
-      color: #f5f5f5;
-      border: none;
-      border-bottom: 1px solid #242429;
-      padding: 11px 14px;
-      text-align: left;
-      font-size: 0.86rem;
-      cursor: pointer;
+      background: transparent; color: #f5f5f5; border: none;
+      border-bottom: 1px solid #242429; padding: 11px 14px; text-align: left; font-size: 0.85rem; cursor: pointer;
     }
     .menu-item:last-child { border-bottom: none; }
     .menu-item:hover { background: #222227; }
     .menu-item.danger { color: #f87171; }
-
-    .app-body {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .drawer {
-      position: fixed;
-      top: 57px;
-      left: 0;
-      bottom: 0;
-      width: 280px;
-      max-width: 84vw;
-      background: #111113;
-      border-right: 1px solid #262629;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      gap: 10px;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-title { font-size: 0.9rem; font-weight: 600; color: #ffffff; padding: 4px 2px; }
-    .list-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-
-    .session-card {
-      background: #18181b;
-      border: 1px solid #2a2a2f;
-      border-radius: 10px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .session-card.active { border-color: #ffffff; background: #222227; }
-    .card-text {
-      font-size: 0.84rem;
-      color: #f5f5f5;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-    .small-del {
-      background: transparent;
-      border: 1px solid #3a3a42;
-      color: #d4d4d8;
-      border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 0.72rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .small-del:hover { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
-
-    .backdrop {
-      display: none;
-      position: fixed;
-      inset: 57px 0 0 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 25;
-    }
-    .backdrop.open { display: block; }
-
-    .chat-column {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-    }
-    #chat {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 16px 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .welcome-wrap {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex: 1;
-      gap: 18px;
-    }
-    .welcome-card {
-      align-self: flex-start;
-      max-width: 88%;
-      background: #161619;
-      border: 1px solid #29292e;
-      color: #f5f5f5;
-      padding: 13px 15px;
-      border-radius: 14px;
-      border-bottom-left-radius: 4px;
-      font-size: 0.94rem;
-      line-height: 1.5;
-    }
-    .suggestions-box {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 9px;
-      margin-top: auto;
-      padding-bottom: 4px;
-    }
-    .chip-btn {
-      background: #161619;
-      border: 1px solid #2d2d33;
-      color: #f5f5f5;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      text-align: left;
-      max-width: 100%;
-    }
-    .chip-btn:hover { background: #232328; border-color: #ffffff; }
-
-    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
-    .msg-row.user { align-self: flex-end; align-items: flex-end; }
-    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
-
-    .msg-img {
-      max-width: 220px;
-      max-height: 220px;
-      border-radius: 12px;
-      border: 1px solid #2e2e34;
-      margin-bottom: 6px;
-      object-fit: cover;
-    }
-
-    .bubble {
-      padding: 11px 14px;
-      border-radius: 14px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 0.94rem;
-    }
-    .user .bubble {
-      background: #ffffff;
-      color: #0b0b0c;
-      font-weight: 500;
-      border-bottom-right-radius: 4px;
-    }
-    .assistant .bubble {
-      background: #161619;
-      color: #f5f5f5;
-      border: 1px solid #29292e;
-      border-bottom-left-radius: 4px;
-    }
-
-    .actions { display: flex; gap: 8px; margin-top: 5px; }
-    .act-btn {
-      background: transparent;
-      border: 1px solid #323238;
-      color: #d4d4d8;
-      padding: 3px 9px;
-      border-radius: 7px;
-      font-size: 0.74rem;
-      cursor: pointer;
-    }
-    .act-btn:hover { background: #242429; color: #ffffff; }
-    .act-btn.del:hover { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
-
-    .edit-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-    .edit-box textarea {
-      width: 100%;
-      min-height: 64px;
-      background: #0b0b0c;
-      color: #ffffff;
-      border: 1px solid #ffffff;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 0.9rem;
-    }
-    .edit-btns { display: flex; gap: 8px; justify-content: flex-end; }
-
-    .composer-area {
-      background: #0b0b0c;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    .preview-bar {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: #141417;
-      border: 1px solid #2e2e34;
-      border-radius: 12px;
-      padding: 7px 10px;
-    }
-    .preview-bar.show { display: flex; }
-    .preview-thumb {
-      width: 46px;
-      height: 46px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid #3a3a42;
-    }
-    .preview-label {
-      flex: 1;
-      font-size: 0.8rem;
-      color: #d4d4d8;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .remove-img-btn {
-      background: #242429;
-      color: #ffffff;
-      border: 1px solid #3a3a42;
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 7px;
-      align-items: center;
-    }
-    .img-pick-btn {
-      background: #141417;
-      color: #ffffff;
-      border: 1px solid #2e2e34;
-      border-radius: 12px;
-      padding: 10px 11px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .img-pick-btn:hover { background: #222227; border-color: #ffffff; }
-
-    #promptInput {
-      flex: 1;
-      min-width: 0;
-      background: #141417;
-      color: #ffffff;
-      border: 1px solid #2e2e34;
-      border-radius: 14px;
-      padding: 11px 13px;
-      font-size: 0.94rem;
-      resize: none;
-      max-height: 110px;
-    }
-    #promptInput::placeholder { color: #9a9aa2; }
-    #promptInput:focus { outline: none; border-color: #ffffff; }
-
-    #sendBtn {
-      background: #ffffff;
-      color: #0b0b0c;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 17px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .disclaimer {
-      text-align: center;
-      font-size: 0.72rem;
-      color: #8e8e96;
-      padding-bottom: 2px;
-    }
   </style>
 </head>
 <body>
@@ -420,14 +64,14 @@
       <button class="top-btn" onclick="createNewChat()">New chat</button>
       <button class="top-btn menu-dot" onclick="toggleMenu(event)">⋮</button>
       <div id="menuDropdown" class="menu-dropdown">
-        <button class="menu-item" onclick="createNewChat(); closeMenu();">New chat</button>
-        <button class="menu-item" onclick="toggleDrawer(); closeMenu();">Chat history</button>
-        <button class="menu-item danger" onclick="clearCurrentChat(); closeMenu();">Clear current chat</button>
+        <button class="menu-item" onclick="createNewChat(); closeMenu();">New Chat</button>
+        <button class="menu-item" onclick="toggleDrawer(); closeMenu();">Chat History</button>
+        <button class="menu-item" onclick="renameActiveChat(); closeMenu();">Rename Chat</button>
+        <button class="menu-item danger" onclick="deleteActiveChat(); closeMenu();">Delete Chat</button>
       </div>
     </div>
   </header>
-
-  <div class="app-body">
+    <div class="app-body">
     <div id="backdrop" class="backdrop" onclick="closeDrawer()"></div>
     <aside id="historyDrawer" class="drawer">
       <div class="drawer-title">Chat History</div>
@@ -444,8 +88,9 @@
         </div>
         <div class="input-row">
           <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="handleImageSelect(event)" />
-          <button type="button" class="img-pick-btn" onclick="document.getElementById('imageInput').click()">+ ছবি</button>
-          <textarea id="promptInput" rows="1" placeholder="Ask NOOR anything"></textarea>
+          <button type="button" class="tool-btn" onclick="document.getElementById('imageInput').click()">+ ছবি</button>
+          <button type="button" id="voiceBtn" class="tool-btn" onclick="toggleVoiceInput()">🎙️</button>
+          <textarea id="promptInput" rows="1" placeholder="Ask NOOR anything..."></textarea>
           <button id="sendBtn" onclick="handleSend()">Send</button>
         </div>
         <div class="disclaimer">AI can make mistakes. Check important information.</div>
@@ -453,68 +98,138 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "noor_chat_sessions_v5";
-
-    function makeSession(title = "NOOR") {
-      return {
-        id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title,
-        messages: []
-      };
+  <style>
+    .app-body { display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    .drawer {
+      position: fixed; top: 57px; left: 0; bottom: 0; width: 290px; max-width: 86vw;
+      background: #111113; border-right: 1px solid #262629;
+      transform: translateX(-100%); transition: transform 0.22s ease;
+      z-index: 30; display: flex; flex-direction: column; padding: 12px; gap: 10px;
     }
+    .drawer.open { transform: translateX(0); }
+    .drawer-title { font-size: 0.9rem; font-weight: 600; color: #ffffff; padding: 4px 2px; }
+    .list-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .session-card {
+      background: #18181b; border: 1px solid #2a2a2f; border-radius: 10px;
+      padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .session-card.active { border-color: #ffffff; background: #222227; }
+    .card-open { flex: 1; min-width: 0; cursor: pointer; }
+    .card-text { font-size: 0.84rem; color: #f5f5f5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+    .card-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-btn {
+      background: transparent; border: 1px solid #3a3a42; color: #d4d4d8;
+      border-radius: 6px; padding: 2px 6px; font-size: 0.7rem; cursor: pointer;
+    }
+    .mini-btn:hover { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
+    .backdrop { display: none; position: fixed; inset: 57px 0 0 0; background: rgba(0,0,0,0.6); z-index: 25; }
+    .backdrop.open { display: block; }
+    .chat-column { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    #chat { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px 10px; display: flex; flex-direction: column; gap: 14px; }
+    .home-view { display: flex; flex-direction: column; flex: 1; justify-content: space-between; gap: 16px; }
+    .welcome-card {
+      align-self: flex-start; max-width: 90%; background: #161619; border: 1px solid #29292e;
+      color: #f5f5f5; padding: 13px 15px; border-radius: 14px; border-bottom-left-radius: 4px; font-size: 0.94rem; line-height: 1.5;
+    }
+    .recent-section { display: flex; flex-direction: column; gap: 8px; }
+    .section-label { font-size: 0.78rem; font-weight: 600; color: #a1a1aa; }
+    .recent-list { display: flex; flex-direction: column; gap: 7px; }
+    .recent-item {
+      background: #141417; border: 1px solid #27272c; border-radius: 11px;
+      padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: #f4f4f5; cursor: pointer;
+    }
+    .recent-item:hover { border-color: #ffffff; background: #1d1d22; }
+    .suggestions-box { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .chip-btn { background: #161619; border: 1px solid #2d2d33; color: #f5f5f5; padding: 8px 13px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+    .chip-btn:hover { background: #232328; border-color: #ffffff; }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .msg-img { max-width: 220px; max-height: 220px; border-radius: 12px; border: 1px solid #2e2e34; margin-bottom: 6px; object-fit: cover; }
+    .bubble { padding: 11px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-size: 0.94rem; }
+    .user .bubble { background: #ffffff; color: #0b0b0c; font-weight: 500; border-bottom-right-radius: 4px; }
+    .assistant .bubble { background: #161619; color: #f5f5f5; border: 1px solid #29292e; border-bottom-left-radius: 4px; }
+    .actions { display: flex; gap: 8px; margin-top: 5px; }
+    .act-btn { background: transparent; border: 1px solid #323238; color: #d4d4d8; padding: 3px 9px; border-radius: 7px; font-size: 0.74rem; cursor: pointer; }
+    .act-btn:hover { background: #242429; color: #ffffff; }
+    .act-btn.del:hover { background: #ffffff; border-color: #ffffff; color: #0b0b0c; }
+    .edit-box { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .edit-box textarea { width: 100%; min-height: 64px; background: #0b0b0c; color: #ffffff; border: 1px solid #ffffff; border-radius: 8px; padding: 8px; font-size: 0.9rem; }
+    .edit-btns { display: flex; gap: 8px; justify-content: flex-end; }
+    .composer-area { background: #0b0b0c; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+    .preview-bar { display: none; align-items: center; gap: 10px; background: #141417; border: 1px solid #2e2e34; border-radius: 12px; padding: 7px 10px; }
+    .preview-bar.show { display: flex; }
+    .preview-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
+    .preview-label { flex: 1; font-size: 0.8rem; color: #d4d4d8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .remove-img-btn { background: #242429; color: #ffffff; border: 1px solid #3a3a42; border-radius: 8px; padding: 4px 9px; font-size: 0.78rem; cursor: pointer; }
+    .input-row { display: flex; gap: 6px; align-items: center; }
+    .tool-btn { background: #141417; color: #ffffff; border: 1px solid #2e2e34; border-radius: 12px; padding: 10px 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+    .tool-btn:hover { background: #222227; border-color: #ffffff; }
+    .tool-btn.listening { background: #ffffff; color: #0b0b0c; }
+    #promptInput { flex: 1; min-width: 0; background: #141417; color: #ffffff; border: 1px solid #2e2e34; border-radius: 14px; padding: 11px 12px; font-size: 0.94rem; resize: none; max-height: 110px; }
+    #promptInput::placeholder { color: #9a9aa2; }
+    #promptInput:focus { outline: none; border-color: #ffffff; }
+    #sendBtn { background: #ffffff; color: #0b0b0c; border: none; border-radius: 999px; padding: 11px 16px; font-weight: 700; font-size: 0.9rem; cursor: pointer; flex-shrink: 0; }
+    #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .disclaimer { text-align: center; font-size: 0.72rem; color: #8e8e96; }
+  </style>
 
+  <script>
+    const STORAGE_KEY = "noor_chat_sessions_v6";
+    function makeSession(title = "New Chat") {
+      return { id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, messages: [] };
+    }
+    function seedStarterSessions() {
+      return [
+        { id: "s_study_plan", title: "My study plan", messages: [
+          { role: "user", content: "My study plan নিয়ে একটা সহজ রুটিন দাও।" },
+          { role: "assistant", content: "অবশ্যই মাহি! প্রতিদিন নির্দিষ্ট সময়ে গুরুত্বপূর্ণ বিষয়গুলো ভাগ করে পড়লে চাপ কম হয়। কোন বিষয়ের রুটিন চাচ্ছ বলো?" }
+        ]},
+        { id: "s_python_prog", title: "Python programming", messages: [
+          { role: "user", content: "Python programming শুরু করার সহজ উপায় কী?" },
+          { role: "assistant", content: "ভেরিয়েবল, লুপ আর ফাংশন দিয়ে শুরু করে ছোট ছোট প্র্যাকটিক্যাল প্রোগ্রাম বানালে Python খুব সহজে আয়ত্ত করা যায়।" }
+        ]},
+        { id: "s_img_edit", title: "Image editing project", messages: [
+          { role: "user", content: "Image editing project-এর জন্য ন্যাচারাল লুক কীভাবে রাখা যায়?" },
+          { role: "assistant", content: "অতিরিক্ত ফিল্টার এড়িয়ে আলো, কনট্রাস্ট আর শার্পনেস সামঞ্জস্য রাখলে ছবি খুব স্বাভাবিক ও সুন্দর দেখায়।" }
+        ]}
+      ];
+    }
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (raw && Array.isArray(raw.sessions) && raw.sessions.length > 0) {
-          const activeId = raw.sessions.some(s => s.id === raw.activeId)
-            ? raw.activeId
-            : raw.sessions[0].id;
+          const activeId = raw.sessions.some(s => s.id === raw.activeId) ? raw.activeId : raw.sessions[0].id;
           return { sessions: raw.sessions, activeId };
         }
       } catch (e) {}
-      const first = makeSession("NOOR");
-      return { sessions: [first], activeId: first.id };
+      const active = makeSession("New Chat");
+      return { sessions: [active, ...seedStarterSessions()], activeId: active.id };
     }
-
-    let state = loadState();
-    let editingIndex = null;
-    let isGenerating = false;
-    let pendingImage = null;
-
-    const chatEl = document.getElementById("chat");
-    const inputEl = document.getElementById("promptInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const sessionListEl = document.getElementById("sessionList");
-    const chatTitleEl = document.getElementById("chatTitle");
-    const drawerEl = document.getElementById("historyDrawer");
-    const backdropEl = document.getElementById("backdrop");
-    const menuEl = document.getElementById("menuDropdown");
-    const previewBarEl = document.getElementById("previewBar");
-    const previewImgEl = document.getElementById("previewImg");
-    const previewNameEl = document.getElementById("previewName");
-    const imageInputEl = document.getElementById("imageInput");
-
-    function getActiveSession() {
-      return state.sessions.find(s => s.id === state.activeId) || state.sessions[0];
-    }
-
+    let state = loadState(), editingIndex = null, isGenerating = false, pendingImage = null, recognition = null, isListening = false;
+    const chatEl = document.getElementById("chat"), inputEl = document.getElementById("promptInput"), sendBtn = document.getElementById("sendBtn");
+    const sessionListEl = document.getElementById("sessionList"), chatTitleEl = document.getElementById("chatTitle");
+    const drawerEl = document.getElementById("historyDrawer"), backdropEl = document.getElementById("backdrop"), menuEl = document.getElementById("menuDropdown");
+    const previewBarEl = document.getElementById("previewBar"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput"), voiceBtnEl = document.getElementById("voiceBtn");
+    function getActiveSession() { return state.sessions.find(s => s.id === state.activeId) || state.sessions[0]; }
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        const slim = {
-          activeId: state.activeId,
-          sessions: state.sessions.map(s => ({
-            ...s,
-            messages: (s.messages || []).map(m => ({ role: m.role, content: m.content }))
-          }))
-        };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) {
+        const slim = { activeId: state.activeId, sessions: state.sessions.map(s => ({ ...s, messages: (s.messages || []).map(m => ({ role: m.role, content: m.content })) })) };
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(slim)); } catch (e2) {}
       }
     }
-
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert("এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। Chrome ব্যবহার করে দেখতে পারো।"); return; }
+      if (isListening && recognition) { recognition.stop(); return; }
+      recognition = new SpeechRec(); recognition.lang = "bn-BD"; recognition.interimResults = false;
+      recognition.onstart = () => { isListening = true; voiceBtnEl.classList.add("listening"); };
+      recognition.onresult = (event) => { const spoken = event.results[0][0].transcript || ""; inputEl.value = inputEl.value ? (inputEl.value + " " + spoken) : spoken; inputEl.focus(); };
+      recognition.onend = () => { isListening = false; voiceBtnEl.classList.remove("listening"); };
+      recognition.onerror = () => { isListening = false; voiceBtnEl.classList.remove("listening"); };
+      recognition.start();
+    }
     function compressImageFile(file, maxDim = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -523,176 +238,69 @@
           img.onload = () => {
             let { width, height } = img;
             if (width > maxDim || height > maxDim) {
-              if (width >= height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
+              if (width >= height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
             }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve({ dataUrl, mime: "image/jpeg", name: file.name || "image.jpg" });
+            const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve({ dataUrl: canvas.toDataURL("image/jpeg", quality), mime: "image/jpeg", name: file.name || "image.jpg" });
           };
-          img.onerror = reject;
-          img.src = reader.result;
+          img.onerror = reject; img.src = reader.result;
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.onerror = reject; reader.readAsDataURL(file);
       });
     }
-
     async function handleImageSelect(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const compressed = await compressImageFile(file);
-        pendingImage = compressed;
-        previewImgEl.src = compressed.dataUrl;
-        previewNameEl.textContent = compressed.name;
-        previewBarEl.classList.add("show");
-      } catch (err) {
-        alert("ছবি লোড করতে সমস্যা হয়েছে।");
-      }
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      try { pendingImage = await compressImageFile(file); previewImgEl.src = pendingImage.dataUrl; previewNameEl.textContent = pendingImage.name; previewBarEl.classList.add("show"); }
+      catch (err) { alert("ছবি লোড করতে সমস্যা হয়েছে।"); }
       imageInputEl.value = "";
     }
-
-    function clearSelectedImage() {
-      pendingImage = null;
-      previewImgEl.src = "";
-      previewNameEl.textContent = "";
-      previewBarEl.classList.remove("show");
-    }
-
+    function clearSelectedImage() { pendingImage = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewBarEl.classList.remove("show"); }
     function buildCrossChatContext(currentSessionId) {
       const notes = [];
       for (const s of state.sessions) {
         if (s.id === currentSessionId) continue;
-        const recentMsgs = (s.messages || []).slice(-6);
-        if (!recentMsgs.length) continue;
-        const formatted = recentMsgs
-          .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${(m.content || "").slice(0, 180)}`)
-          .join(" | ");
-        notes.push(`Chat "${s.title || "Untitled"}": ${formatted}`);
-        if (notes.length >= 8) break;
+        const recentMsgs = (s.messages || []).slice(-6); if (!recentMsgs.length) continue;
+        notes.push(`Chat "${s.title || "Untitled"}": ${recentMsgs.map(m => `${m.role === "user" ? "User" : "Assistant"}: ${(m.content || "").slice(0, 180)}`).join(" | ")}`);
+        if (notes.length >= 10) break;
       }
       return notes;
     }
-
-    function toggleDrawer() {
-      drawerEl.classList.toggle("open");
-      backdropEl.classList.toggle("open");
-      renderSessions();
+    function toggleDrawer() { drawerEl.classList.toggle("open"); backdropEl.classList.toggle("open"); renderSessions(); }
+    function closeDrawer() { drawerEl.classList.remove("open"); backdropEl.classList.remove("open"); }
+    function toggleMenu(e) { e.stopPropagation(); menuEl.classList.toggle("open"); }
+    function closeMenu() { menuEl.classList.remove("open"); }
+    document.addEventListener("click", () => closeMenu());
+    function createNewChat() { if (isGenerating) return; const fresh = makeSession("New Chat"); state.sessions.unshift(fresh); state.activeId = fresh.id; editingIndex = null; saveState(); closeDrawer(); renderAll(); }
+    function selectSession(id) { if (isGenerating) return; state.activeId = id; editingIndex = null; saveState(); closeDrawer(); renderAll(); }
+    function renameSessionById(id, e) {
+      if (e) e.stopPropagation(); if (isGenerating) return;
+      const target = state.sessions.find(s => s.id === id); if (!target) return;
+      const nextName = prompt("নতুন নাম লিখুন:", target.title || "Chat");
+      if (nextName && nextName.trim()) { target.title = nextName.trim().slice(0, 36); saveState(); renderAll(); }
     }
-
-    function closeDrawer() {
-      drawerEl.classList.remove("open");
-      backdropEl.classList.remove("open");
-    }
-
-    function toggleMenu(e) {
-      e.stopPropagation();
-      menuEl.classList.toggle("open");
-    }
-
-    function closeMenu() {
-      menuEl.classList.remove("open");
-    }
-
-    document.addEventListener("click", () => {
-      closeMenu();
-    });
-
-    function createNewChat() {
-      if (isGenerating) return;
-      const fresh = makeSession("NOOR");
-      state.sessions.unshift(fresh);
-      state.activeId = fresh.id;
-      editingIndex = null;
-      saveState();
-      closeDrawer();
-      renderAll();
-    }
-
-    function selectSession(id) {
-      if (isGenerating) return;
-      state.activeId = id;
-      editingIndex = null;
-      saveState();
-      closeDrawer();
-      renderAll();
-    }
-
-    function deleteSession(id, e) {
-      e.stopPropagation();
-      if (isGenerating) return;
+    function renameActiveChat() { const active = getActiveSession(); if (active) renameSessionById(active.id); }
+    function deleteSessionById(id, e) {
+      if (e) e.stopPropagation(); if (isGenerating) return;
       state.sessions = state.sessions.filter(s => s.id !== id);
-      if (state.sessions.length === 0) {
-        const fresh = makeSession("NOOR");
-        state.sessions.push(fresh);
-      }
-      if (!state.sessions.some(s => s.id === state.activeId)) {
-        state.activeId = state.sessions[0].id;
-      }
-      editingIndex = null;
-      saveState();
-      renderAll();
+      if (state.sessions.length === 0) state.sessions.push(makeSession("New Chat"));
+      if (!state.sessions.some(s => s.id === state.activeId)) state.activeId = state.sessions[0].id;
+      editingIndex = null; saveState(); renderAll();
     }
-
-    function clearCurrentChat() {
-      if (isGenerating) return;
-      const session = getActiveSession();
-      session.messages = [];
-      session.title = "NOOR";
-      editingIndex = null;
-      saveState();
-      renderAll();
-    }
-
-    function deleteMessage(idx) {
-      if (isGenerating) return;
-      const session = getActiveSession();
-      session.messages.splice(idx, 1);
-      if (editingIndex === idx) editingIndex = null;
-      saveState();
-      renderChat();
-    }
-
-    function startEdit(idx) {
-      if (isGenerating) return;
-      editingIndex = idx;
-      renderChat();
-    }
-
-    function cancelEdit() {
-      editingIndex = null;
-      renderChat();
-    }
-
+    function deleteActiveChat() { const active = getActiveSession(); if (active) deleteSessionById(active.id); }
+    function deleteMessage(idx) { if (isGenerating) return; const s = getActiveSession(); s.messages.splice(idx, 1); if (editingIndex === idx) editingIndex = null; saveState(); renderChat(); }
+    function startEdit(idx) { if (isGenerating) return; editingIndex = idx; renderChat(); }
+    function cancelEdit() { editingIndex = null; renderChat(); }
     async function saveEdit(idx) {
       if (isGenerating) return;
-      const session = getActiveSession();
-      const box = document.getElementById(`edit-area-${idx}`);
-      const updatedText = (box ? box.value : "").trim();
+      const session = getActiveSession(), box = document.getElementById(`edit-area-${idx}`), updatedText = (box ? box.value : "").trim();
       if (!updatedText) return;
-
-      const existingImg = session.messages[idx].imageData || null;
-      const existingMime = session.messages[idx].imageMime || null;
-
-      session.messages[idx].content = updatedText;
-      session.messages = session.messages.slice(0, idx + 1);
-      if (idx === 0) {
-        session.title = updatedText.slice(0, 28) || "NOOR";
-      }
-      editingIndex = null;
-      saveState();
-      renderAll();
-          const historyBeforeThis = session.messages.slice(0, idx);
+      const existingImg = session.messages[idx].imageData || null, existingMime = session.messages[idx].imageMime || null;
+      session.messages[idx].content = updatedText; session.messages = session.messages.slice(0, idx + 1);
+      if (idx === 0) session.title = updatedText.slice(0, 30) || "New Chat";
+      editingIndex = null; saveState(); renderAll();
+            const historyBeforeThis = session.messages.slice(0, idx);
       await streamReply(session, updatedText, historyBeforeThis, existingImg, existingMime);
     }
 
@@ -701,19 +309,29 @@
       state.sessions.forEach(s => {
         const card = document.createElement("div");
         card.className = `session-card ${s.id === state.activeId ? "active" : ""}`;
-        card.onclick = () => selectSession(s.id);
-
+        const openArea = document.createElement("div");
+        openArea.className = "card-open";
+        openArea.onclick = () => selectSession(s.id);
         const titleSpan = document.createElement("span");
         titleSpan.className = "card-text";
-        titleSpan.textContent = s.title || "NOOR";
+        titleSpan.textContent = s.title || "New Chat";
+        openArea.appendChild(titleSpan);
 
+        const btns = document.createElement("div");
+        btns.className = "card-btns";
+        const renBtn = document.createElement("button");
+        renBtn.className = "mini-btn";
+        renBtn.textContent = "Rename";
+        renBtn.onclick = (e) => renameSessionById(s.id, e);
         const delBtn = document.createElement("button");
-        delBtn.className = "small-del";
+        delBtn.className = "mini-btn";
         delBtn.textContent = "Delete";
-        delBtn.onclick = (e) => deleteSession(s.id, e);
+        delBtn.onclick = (e) => deleteSessionById(s.id, e);
+        btns.appendChild(renBtn);
+        btns.appendChild(delBtn);
 
-        card.appendChild(titleSpan);
-        card.appendChild(delBtn);
+        card.appendChild(openArea);
+        card.appendChild(btns);
         sessionListEl.appendChild(card);
       });
     }
@@ -724,116 +342,94 @@
       handleSend();
     }
 
+    function renderHomeView(session) {
+      const wrap = document.createElement("div");
+      wrap.className = "home-view";
+      const hello = document.createElement("div");
+      hello.className = "welcome-card";
+      hello.textContent = "Hi! I'm NOOR. Ask me anything in English or বাংলা.";
+      wrap.appendChild(hello);
+
+      const recentBox = document.createElement("div");
+      recentBox.className = "recent-section";
+      const label = document.createElement("div");
+      label.className = "section-label";
+      label.textContent = "Recent conversations";
+      recentBox.appendChild(label);
+
+      const list = document.createElement("div");
+      list.className = "recent-list";
+      state.sessions.filter(s => s.id !== session.id).slice(0, 4).forEach(item => {
+        const row = document.createElement("div");
+        row.className = "recent-item";
+        row.onclick = () => selectSession(item.id);
+        row.innerHTML = `<span>${escapeHtml(item.title || "Chat")}</span><span>→</span>`;
+        list.appendChild(row);
+      });
+      recentBox.appendChild(list);
+      wrap.appendChild(recentBox);
+
+      const sugBox = document.createElement("div");
+      sugBox.className = "suggestions-box";
+      ["Help me learn English", "বাংলাদেশ সম্পর্কে বলো", "Write a short story"].forEach(text => {
+        const btn = document.createElement("button");
+        btn.className = "chip-btn";
+        btn.textContent = text;
+        btn.onclick = () => sendSuggestion(text);
+        sugBox.appendChild(btn);
+      });
+      wrap.appendChild(sugBox);
+      chatEl.appendChild(wrap);
+    }
+
     function renderChat() {
       const session = getActiveSession();
-      chatTitleEl.textContent = session.title || "NOOR";
+      chatTitleEl.textContent = "NOOR";
       chatEl.innerHTML = "";
-
-      if (!session.messages.length) {
-        const wrap = document.createElement("div");
-        wrap.className = "welcome-wrap";
-
-        const hello = document.createElement("div");
-        hello.className = "welcome-card";
-        hello.textContent = "Hi! I'm NOOR. Ask me anything in English or বাংলা.";
-
-        const sugBox = document.createElement("div");
-        sugBox.className = "suggestions-box";
-
-        const suggestions = [
-          "Help me learn English",
-          "বাংলাদেশ সম্পর্কে বলো",
-          "Write a short story"
-        ];
-
-        suggestions.forEach(text => {
-          const btn = document.createElement("button");
-          btn.className = "chip-btn";
-          btn.textContent = text;
-          btn.onclick = () => sendSuggestion(text);
-          sugBox.appendChild(btn);
-        });
-
-        wrap.appendChild(hello);
-        wrap.appendChild(sugBox);
-        chatEl.appendChild(wrap);
-        return;
-      }
+      if (!session.messages.length) { renderHomeView(session); return; }
 
       session.messages.forEach((msg, idx) => {
         const row = document.createElement("div");
         row.className = `msg-row ${msg.role}`;
-
         if (editingIndex === idx && msg.role === "user") {
           const editBox = document.createElement("div");
           editBox.className = "edit-box";
-          editBox.innerHTML = `
-            <textarea id="edit-area-${idx}">${escapeHtml(msg.content)}</textarea>
-            <div class="edit-btns">
-              <button class="act-btn" onclick="cancelEdit()">Cancel</button>
-              <button class="act-btn" onclick="saveEdit(${idx})">Save & Send</button>
-            </div>
-          `;
+          editBox.innerHTML = `<textarea id="edit-area-${idx}">${escapeHtml(msg.content)}</textarea><div class="edit-btns"><button class="act-btn" onclick="cancelEdit()">Cancel</button><button class="act-btn" onclick="saveEdit(${idx})">Save & Send</button></div>`;
           row.appendChild(editBox);
         } else {
           if (msg.imageData) {
             const imgTag = document.createElement("img");
-            imgTag.className = "msg-img";
-            imgTag.src = msg.imageData;
-            imgTag.alt = "Attached image";
+            imgTag.className = "msg-img"; imgTag.src = msg.imageData; imgTag.alt = "Attached image";
             row.appendChild(imgTag);
           }
-
           if (msg.content) {
             const bubble = document.createElement("div");
-            bubble.className = "bubble";
-            bubble.textContent = msg.content;
+            bubble.className = "bubble"; bubble.textContent = msg.content;
             row.appendChild(bubble);
           }
-
           const actions = document.createElement("div");
           actions.className = "actions";
-
           if (msg.role === "user") {
             const editBtn = document.createElement("button");
-            editBtn.className = "act-btn";
-            editBtn.textContent = "Edit";
-            editBtn.onclick = () => startEdit(idx);
+            editBtn.className = "act-btn"; editBtn.textContent = "Edit"; editBtn.onclick = () => startEdit(idx);
             actions.appendChild(editBtn);
           }
-
           const delBtn = document.createElement("button");
-          delBtn.className = "act-btn del";
-          delBtn.textContent = "Delete";
-          delBtn.onclick = () => deleteMessage(idx);
+          delBtn.className = "act-btn del"; delBtn.textContent = "Delete"; delBtn.onclick = () => deleteMessage(idx);
           actions.appendChild(delBtn);
-
           row.appendChild(actions);
         }
-
         chatEl.appendChild(row);
       });
       chatEl.scrollTop = chatEl.scrollHeight;
     }
 
-    function renderAll() {
-      renderSessions();
-      renderChat();
-    }
-
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
+    function renderAll() { renderSessions(); renderChat(); }
+    function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
     async function streamReply(session, userText, priorHistory, imageData = null, imageMime = null) {
-      isGenerating = true;
-      sendBtn.disabled = true;
-
-      const assistantMsg = { role: "assistant", content: "" };
-      session.messages.push(assistantMsg);
+      isGenerating = true; sendBtn.disabled = true;
+      session.messages.push({ role: "assistant", content: "" });
       const assistantIdx = session.messages.length - 1;
       renderChat();
 
@@ -845,40 +441,25 @@
         const res = await fetch("/api/chat/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: userText,
-            history: priorHistory,
-            memories: pastConversations,
-            image_base64: imageData,
-            image_mime: imageMime
-          })
+          body: JSON.stringify({ message: userText, history: priorHistory, memories: pastConversations, image_base64: imageData, image_mime: imageMime })
         });
+        if (!res.ok || !res.body) throw new Error("সার্ভার থেকে রেসপন্স পাওয়া যায়নি।");
 
-        if (!res.ok || !res.body) {
-          throw new Error("সার্ভার থেকে রেসপন্স পাওয়া যায়নি।");
-        }
-
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder("utf-8");
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8");
         let buffer = "";
-
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
           const parts = buffer.split("\n\n");
           buffer = parts.pop() || "";
-
           for (const part of parts) {
             const line = part.trim();
             if (!line.startsWith("data:")) continue;
             const dataStr = line.slice(5).trim();
             if (dataStr === "[DONE]") break;
-
             const parsed = JSON.parse(dataStr);
-            if (parsed.error) {
-              throw new Error(parsed.error);
-            }
+            if (parsed.error) throw new Error(parsed.error);
             if (parsed.token) {
               session.messages[assistantIdx].content += parsed.token;
               if (targetBubble && state.activeId === session.id) {
@@ -891,59 +472,27 @@
       } catch (err) {
         session.messages[assistantIdx].content = `সমস্যা হয়েছে: ${err.message || "Failed to fetch"}`;
       } finally {
-        isGenerating = false;
-        sendBtn.disabled = false;
-        saveState();
-        if (state.activeId === session.id) {
-          renderAll();
-        } else {
-          renderSessions();
-        }
+        isGenerating = false; sendBtn.disabled = false; saveState();
+        if (state.activeId === session.id) renderAll(); else renderSessions();
       }
     }
 
     async function handleSend() {
       if (isGenerating) return;
-      const text = inputEl.value.trim();
-      const imgObj = pendingImage ? { ...pendingImage } : null;
+      const text = inputEl.value.trim(), imgObj = pendingImage ? { ...pendingImage } : null;
       if (!text && !imgObj) return;
-
-      const session = getActiveSession();
-      const priorHistory = [...session.messages];
-      const titleSeed = text || (imgObj ? "ছবি নিয়ে প্রশ্ন" : "NOOR");
-      if (session.messages.length === 0) {
-        session.title = titleSeed.slice(0, 28) || "NOOR";
-      }
-
-      session.messages.push({
-        role: "user",
-        content: text,
-        imageData: imgObj ? imgObj.dataUrl : null,
-        imageMime: imgObj ? imgObj.mime : null
-      });
-
-      inputEl.value = "";
-      clearSelectedImage();
-      saveState();
-      renderAll();
-
-      await streamReply(
-        session,
-        text,
-        priorHistory,
-        imgObj ? imgObj.dataUrl : null,
-        imgObj ? imgObj.mime : null
-      );
+      const session = getActiveSession(), priorHistory = [...session.messages];
+      const titleSeed = text || (imgObj ? "Image chat" : "New Chat");
+      if (session.messages.length === 0) session.title = titleSeed.slice(0, 30) || "New Chat";
+      session.messages.push({ role: "user", content: text, imageData: imgObj ? imgObj.dataUrl : null, imageMime: imgObj ? imgObj.mime : null });
+      inputEl.value = ""; clearSelectedImage(); saveState(); renderAll();
+      await streamReply(session, text, priorHistory, imgObj ? imgObj.dataUrl : null, imgObj ? imgObj.mime : null);
     }
 
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        handleSend();
-      }
-    });
-
+    inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } });
     renderAll();
   </script>
 </body>
 </html>
+
+  
