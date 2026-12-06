@@ -1,16 +1,18 @@
 import os
 import json
 import base64
-import io
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse, Response
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from google import genai
 from google.genai import types
 
+from app.voice import router as voice_router
+
 app = FastAPI(title="Noor AI Assistant")
+app.include_router(voice_router)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -30,10 +32,6 @@ class ChatRequest(BaseModel):
     memories: Optional[List[str]] = []
     image_base64: Optional[str] = None
     image_mime: Optional[str] = None
-
-
-class TTSRequest(BaseModel):
-    text: str
 
 
 BASE_SYSTEM_INSTRUCTION = (
@@ -111,24 +109,6 @@ def serve_home():
     return {"status": "Noor AI backend running"}
 
 
-@app.post("/api/tts")
-def tts_endpoint(req: TTSRequest):
-    clean_text = (req.text or "").strip()
-    if not clean_text:
-        raise HTTPException(status_code=400, detail="Text is required.")
-    try:
-        from gtts import gTTS
-        has_bn = any("\u0980" <= ch <= "\u09ff" for ch in clean_text)
-        lang = "bn" if has_bn else "en"
-        mp3_fp = io.BytesIO()
-        tts = gTTS(text=clean_text[:1200], lang=lang, slow=False)
-        tts.write_to_fp(mp3_fp)
-        mp3_fp.seek(0)
-        return Response(content=mp3_fp.read(), media_type="audio/mpeg")
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"TTS unavailable: {exc}")
-
-
 @app.post("/api/chat")
 def chat_endpoint(req: ChatRequest):
     has_text = bool(req.message and req.message.strip())
@@ -181,4 +161,3 @@ def chat_stream_endpoint(req: ChatRequest):
             yield f"data: {err_payload}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
-              
