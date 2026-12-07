@@ -1,9 +1,6 @@
 fastapi
-uvicorn[standard]
+uvicorn
 google-genai
-pydantic
-python-dotenv
-gTTS 
-
-
-
+ddgs
+httpx
+beautifulsoup4
