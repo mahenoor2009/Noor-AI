@@ -18,11 +18,7 @@ except Exception:
     except Exception:
         DDGS = None
 
-DEFAULT_MODELS = [
-    "gemini-3.5-flash-lite",
-    "gemini-3-flash-preview",
-    "gemini-2.5-flash-lite",
-]
+MODEL_NAME = "gemini-3.5-flash-lite"
 
 
 def get_gemini_client() -> genai.Client:
@@ -45,10 +41,10 @@ def extract_urls(text: str) -> List[str]:
     return cleaned[:2]
 
 
-async def fetch_url_summary(url: str, max_chars: int = 2000) -> str:
+async def fetch_url_summary(url: str, max_chars: int = 1800) -> str:
     try:
         headers = {"User-Agent": "Mozilla/5.0 (compatible; NOOR-AI/1.0)"}
-        async with httpx.AsyncClient(timeout=2.5, follow_redirects=True, headers=headers) as http:
+        async with httpx.AsyncClient(timeout=2.0, follow_redirects=True, headers=headers) as http:
             resp = await http.get(url)
             resp.raise_for_status()
             soup = BeautifulSoup(resp.text, "html.parser")
@@ -67,7 +63,7 @@ def _ddgs_sync(query: str, max_results: int = 3) -> List[Dict[str, str]]:
         return []
     out: List[Dict[str, str]] = []
     try:
-        with DDGS(timeout=3) as ddgs:
+        with DDGS(timeout=2) as ddgs:
             for item in ddgs.text(query, max_results=max_results):
                 out.append({
                     "title": item.get("title", ""),
@@ -84,12 +80,12 @@ async def build_search_context(message: str) -> str:
     urls = extract_urls(message)
 
     url_tasks = [fetch_url_summary(u) for u in urls]
-    ddgs_task = asyncio.to_thread(_ddgs_sync, message[:180], 3)
+    ddgs_task = asyncio.to_thread(_ddgs_sync, message[:150], 3)
 
     try:
         gathered = await asyncio.wait_for(
             asyncio.gather(*url_tasks, ddgs_task, return_exceptions=True),
-            timeout=2.8,
+            timeout=2.0,
         )
     except Exception:
         return ""
@@ -128,11 +124,11 @@ def build_prompt(
 
     if history:
         hist_lines = []
-        for m in history[-8:]:
+        for m in history[-6:]:
             role = m.get("role", "user")
             content = (m.get("content") or "").strip()
             if content and content != "Thinking...":
-                hist_lines.append(f"{role.capitalize()}: {content[:500]}")
+                hist_lines.append(f"{role.capitalize()}: {content[:400]}")
         if hist_lines:
             parts.append("Recent Chat:\n" + "\n".join(hist_lines))
 
@@ -143,37 +139,14 @@ def build_prompt(
     return "\n\n".join(parts)
 
 
-def _generate_with_fallback(
-    model_name: str,
-    prompt: str,
-    config: types.GenerateContentConfig,
-) -> str:
+def _generate_fast(prompt: str, config: types.GenerateContentConfig) -> str:
     client = get_gemini_client()
-    candidates = []
-    if model_name and model_name != "gemini-2.5-flash":
-        candidates.append(model_name)
-    for m in DEFAULT_MODELS:
-        if m not in candidates:
-            candidates.append(m)
-
-    last_err: Optional[Exception] = None
-    for cand in candidates:
-        try:
-            resp = client.models.generate_content(
-                model=cand,
-                contents=prompt,
-                config=config,
-            )
-            txt = getattr(resp, "text", None)
-            if txt and txt.strip():
-                return txt.strip()
-        except Exception as exc:
-            last_err = exc
-            continue
-
-    if last_err:
-        raise last_err
-    return ""
+    resp = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=prompt,
+        config=config,
+    )
+    return (getattr(resp, "text", None) or "").strip()
 
 
 async def stream_noor_reply(
@@ -181,7 +154,7 @@ async def stream_noor_reply(
     history: Optional[List[Dict[str, str]]] = None,
     memories: Optional[List[str]] = None,
     enable_web_search: bool = True,
-    model_name: str = "gemini-3.5-flash-lite",
+    model_name: str = MODEL_NAME,
 ) -> AsyncGenerator[str, None]:
     web_context = await build_search_context(message) if enable_web_search else ""
     prompt = build_prompt(
@@ -195,7 +168,7 @@ async def stream_noor_reply(
         "You are NOOR, a fast, helpful AI assistant. "
         "Reply clearly in the user's language (Bangla, English, or any other language). "
         "Use live web info or Google Search when available, include links when helpful, "
-        "and be concise and well-organized."
+        "and keep answers clear and concise."
     )
 
     tools = [types.Tool(google_search=types.GoogleSearch())] if enable_web_search else None
@@ -204,16 +177,15 @@ async def stream_noor_reply(
         tools=tools,
     )
 
-    full_text = await asyncio.to_thread(_generate_with_fallback, model_name, prompt, config)
+    full_text = await asyncio.to_thread(_generate_fast, prompt, config)
     if not full_text:
         full_text = "এই মুহূর্তে উত্তর তৈরি করা যায়নি, দয়া করে আরেকবার চেষ্টা করো।"
 
-    step = 40
+    step = 60
     for i in range(0, len(full_text), step):
         yield full_text[i : i + step]
-        await asyncio.sleep(0.005)
 
 
 def format_sse_token(token: str) -> str:
     return f"data: {json.dumps({'token': token}, ensure_ascii=False)}\n\n"
-    
+        
