@@ -176,9 +176,9 @@
       <div id="vmReply" style="display:none;"></div>
     </div>
     <div style="height:8px;"></div>
-      </section>
-          <script>
-    const STORE_KEY = "noor_studio_v14";
+  </section>
+    <script>
+    const STORE_KEY = "noor_studio_v15";
     const CATEGORIES = [
       { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
@@ -200,7 +200,7 @@
       return { chats: [fresh, ...chats], activeId: fresh.id, prefs };
     }
 
-    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, isListening = false, currentAudio = null, activeController = null, editingIdx = null, speechSeq = 0, isSendingPrompt = false, lastVoiceOpenAt = 0, pendingLangMode = null, latestInterimText = "";
+    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, secondaryRec = null, isListening = false, currentAudio = null, activeController = null, editingIdx = null, speechSeq = 0, isSendingPrompt = false, lastVoiceOpenAt = 0, pendingLangMode = null, latestPrimaryText = "", latestSecondaryText = "";
     const mainAreaEl = document.getElementById("mainArea"), promptInputEl = document.getElementById("promptInput"), composerPillEl = document.getElementById("composerPill"), waveSvgEl = document.getElementById("waveSvg"), sendSvgEl = document.getElementById("sendSvg");
     const drawerEl = document.getElementById("drawer"), dotMenuEl = document.getElementById("dotMenu"), backdropEl = document.getElementById("backdrop"), sessionListEl = document.getElementById("sessionList");
     const previewStripEl = document.getElementById("previewStrip"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput");
@@ -215,33 +215,69 @@
     function scoreScript(text) {
       const bnMatches = (text || "").match(/[\u0980-\u09FF]/g) || [];
       const enMatches = (text || "").match(/[A-Za-z]/g) || [];
-      return { bn: bnMatches.length, en: enMatches.length, total: bnMatches.length + enMatches.length };
+      const words = (text || "").trim().split(/\s+/).filter(Boolean);
+      const latinWords = words.filter(w => /^[A-Za-z0-9'’.-]+$/.test(w)).length;
+      return { bn: bnMatches.length, en: enMatches.length, latinWords, totalWords: words.length };
     }
 
-    function selectBestTranscript(results) {
+    function pickBestFromResults(results) {
       if (!results || !results.length) return "";
-      const lastRes = results[results.length - 1];
-      if (!lastRes || !lastRes.length) return "";
-      let best = lastRes[0].transcript || "";
-      let bestScore = -1;
-      for (let i = 0; i < lastRes.length; i++) {
-        const alt = (lastRes[i].transcript || "").trim();
-        if (!alt) continue;
-        const sc = scoreScript(alt);
-        const mixedBonus = (sc.bn > 0 && sc.en > 0) ? 2 : 0;
-        const val = sc.total + mixedBonus - i * 0.25;
-        if (val > bestScore) { bestScore = val; best = alt; }
+      let parts = [];
+      for (let r = 0; r < results.length; r++) {
+        const altSet = results[r];
+        if (!altSet || !altSet.length) continue;
+        let best = altSet[0].transcript || "";
+        let bestScore = -999;
+        for (let a = 0; a < altSet.length; a++) {
+          const cand = (altSet[a].transcript || "").trim();
+          if (!cand) continue;
+          const sc = scoreScript(cand);
+          const score = sc.latinWords * 3 + sc.en * 1.5 + sc.bn * 1.2 - a * 0.4;
+          if (score > bestScore) { bestScore = score; best = cand; }
+        }
+        if (best) parts.push(best);
       }
-      return best.trim();
+      return parts.join(" ").trim();
     }
 
-    function resolveRecognitionLang(overrideLang = null) {
-      if (overrideLang) return overrideLang;
-      if (state.prefs.language === "en") return "en-US";
-      if (state.prefs.language === "bn") return "bn-BD";
-      const navLang = (navigator.language || "").toLowerCase();
-      if (navLang.startsWith("en")) return "en-US";
-      return "bn-BD";
+    function reconcileDetectedText(enText, bnText, forcedLang = null) {
+      const cleanEn = (enText || "").trim();
+      const cleanBn = (bnText || "").trim();
+      if (forcedLang === "en-US") return cleanEn || cleanBn;
+      if (forcedLang === "bn-BD") return cleanBn || cleanEn;
+
+      if (!cleanEn && !cleanBn) return "";
+      if (!cleanEn) return cleanBn;
+      if (!cleanBn) return cleanEn;
+
+      const scEn = scoreScript(cleanEn);
+      const scBn = scoreScript(cleanBn);
+
+      if (scEn.en > 0 && scBn.bn > 0) {
+        const enWords = cleanEn.split(/\s+/);
+        const bnWords = cleanBn.split(/\s+/);
+        if (enWords.length === bnWords.length && enWords.length > 1) {
+          return enWords.map((ew, idx) => {
+            const bw = bnWords[idx] || "";
+            if (/^[A-Za-z0-9'’.-]+$/.test(ew)) return ew;
+            return bw || ew;
+          }).join(" ").trim();
+        }
+      }
+
+      if (scEn.latinWords >= 2 || (scEn.en > scBn.bn && scEn.en >= 3)) {
+        return cleanEn;
+      }
+      if (scBn.bn >= 2 && scEn.en === 0) {
+        return cleanBn;
+      }
+      return cleanEn.length >= cleanBn.length ? cleanEn : cleanBn;
+    }
+
+    function stopAllRecognizers() {
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (secondaryRec) { try { secondaryRec.stop(); } catch (e) {} secondaryRec = null; }
+      isListening = false;
     }
 
     function autoExpandTextarea() {
@@ -358,7 +394,7 @@
       hideLangConfirm();
       closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "অরবে চাপ দিয়ে কথা বলুন";
     }
-    function closeVoiceModal() { if (recognition && isListening) { try { recognition.stop(); } catch (e) {} } isListening = false; pendingLangMode = null; latestInterimText = ""; hideLangConfirm(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
+    function closeVoiceModal() { stopAllRecognizers(); pendingLangMode = null; latestPrimaryText = ""; latestSecondaryText = ""; hideLangConfirm(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
 
     function confirmVoiceLang(langCode) {
       pendingLangMode = langCode;
@@ -368,85 +404,137 @@
 
     function toggleDictation(overrideLang = null) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
-      stopSpeechOnly(); if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
-      recognition = new SpeechRec();
-      recognition.lang = resolveRecognitionLang(overrideLang);
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 3;
-      let finalTranscript = "";
-      recognition.onstart = () => { isListening = true; document.getElementById("dictateBtn").classList.add("active"); };
-      recognition.onresult = (ev) => {
-        let interim = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const piece = selectBestTranscript([ev.results[i]]);
-          if (ev.results[i].isFinal) finalTranscript += (finalTranscript ? " " : "") + piece;
-          else interim += (interim ? " " : "") + piece;
-        }
-        const combined = (finalTranscript || interim).trim();
-        if (combined) {
-          promptInputEl.value = combined;
+      stopSpeechOnly();
+      if (isListening) { stopAllRecognizers(); document.getElementById("dictateBtn").classList.remove("active"); return; }
+
+      const activePref = overrideLang || (state.prefs.language === "en" ? "en-US" : state.prefs.language === "bn" ? "bn-BD" : "auto");
+      let enBuf = "", bnBuf = "";
+
+      const primary = new SpeechRec();
+      primary.lang = activePref === "bn-BD" ? "bn-BD" : "en-US";
+      primary.interimResults = true;
+      primary.maxAlternatives = 3;
+
+      let altRec = null;
+      if (activePref === "auto") {
+        try {
+          altRec = new SpeechRec();
+          altRec.lang = "bn-BD";
+          altRec.interimResults = true;
+          altRec.maxAlternatives = 3;
+        } catch (e) { altRec = null; }
+      }
+
+      const updateComposerFromBuffers = () => {
+        const merged = reconcileDetectedText(enBuf, bnBuf, activePref === "auto" ? null : activePref);
+        if (merged) {
+          promptInputEl.value = merged;
           syncInputIcon();
         }
       };
-      recognition.onend = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); promptInputEl.focus(); };
-      recognition.onerror = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); };
-      try { recognition.start(); } catch (e) {}
+
+      primary.onstart = () => { isListening = true; document.getElementById("dictateBtn").classList.add("active"); };
+      primary.onresult = (ev) => {
+        const txt = pickBestFromResults(ev.results);
+        if (primary.lang === "en-US") enBuf = txt; else bnBuf = txt;
+        updateComposerFromBuffers();
+      };
+      primary.onend = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); promptInputEl.focus(); };
+      primary.onerror = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); };
+
+      if (altRec) {
+        altRec.onresult = (ev) => {
+          const txt = pickBestFromResults(ev.results);
+          if (txt) bnBuf = txt;
+          updateComposerFromBuffers();
+        };
+        altRec.onerror = () => {};
+      }
+
+      recognition = primary;
+      secondaryRec = altRec;
+      try { primary.start(); } catch (e) {}
+      if (altRec) { try { altRec.start(); } catch (e) {} }
     }
 
     function startVoiceTurn(overrideLang = null) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
-      stopSpeechOnly(); cancelActiveStream(); hideLangConfirm(); latestInterimText = "";
-      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
-      recognition = new SpeechRec();
-      recognition.lang = resolveRecognitionLang(overrideLang || pendingLangMode);
-      pendingLangMode = null;
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 3;
-      let gotFinal = false;
+      stopSpeechOnly(); cancelActiveStream(); hideLangConfirm();
+      latestPrimaryText = ""; latestSecondaryText = "";
+      if (isListening) { stopAllRecognizers(); setOrbActive(false); vmStatusEl.textContent = "আবার অরবে চাপ দিন"; return; }
 
-      recognition.onstart = () => { isListening = true; setOrbActive(true); vmStatusEl.textContent = "শুনছি... (বাংলা বা English)"; };
-      recognition.onresult = async (ev) => {
-        const bestText = selectBestTranscript(ev.results);
-        if (bestText) {
-          latestInterimText = bestText;
-          vmHeardEl.textContent = bestText;
-        }
-        const lastIdx = ev.results.length - 1;
-        if (lastIdx >= 0 && ev.results[lastIdx].isFinal) {
-          gotFinal = true;
-          const spoken = (latestInterimText || "").trim();
-          if (!spoken) {
-            setOrbActive(false);
-            vmStatusEl.textContent = "ভাষা স্পষ্ট হয়নি — নিশ্চিত করুন:";
-            showLangConfirm();
-            return;
-          }
-          vmStatusEl.textContent = "Thinking...";
-          await sendPrompt(spoken, true);
-        }
-      };
-      recognition.onend = async () => {
-        isListening = false;
+      const chosenLang = overrideLang || pendingLangMode || (state.prefs.language === "en" ? "en-US" : state.prefs.language === "bn" ? "bn-BD" : "auto");
+      pendingLangMode = null;
+
+      const primary = new SpeechRec();
+      primary.lang = chosenLang === "bn-BD" ? "bn-BD" : "en-US";
+      primary.continuous = false;
+      primary.interimResults = true;
+      primary.maxAlternatives = 3;
+
+      let altRec = null;
+      if (chosenLang === "auto") {
+        try {
+          altRec = new SpeechRec();
+          altRec.lang = "bn-BD";
+          altRec.continuous = false;
+          altRec.interimResults = true;
+          altRec.maxAlternatives = 3;
+        } catch (e) { altRec = null; }
+      }
+
+      let primaryEnded = false, altEnded = !altRec, handledResult = false;
+
+      const finishAndSend = async () => {
+        if (handledResult) return;
+        if (!primaryEnded || !altEnded) return;
+        handledResult = true;
+        stopAllRecognizers();
         if (!currentAudio || currentAudio.paused) setOrbActive(false);
-        if (!gotFinal) {
-          const fallbackSpoken = (latestInterimText || "").trim();
-          if (fallbackSpoken) {
-            vmStatusEl.textContent = "Thinking...";
-            await sendPrompt(fallbackSpoken, true);
-          } else {
-            vmStatusEl.textContent = "কথা স্পষ্ট বোঝা যায়নি — ভাষা নিশ্চিত করুন:";
-            showLangConfirm();
-          }
+
+        const finalSpoken = reconcileDetectedText(
+          latestPrimaryText,
+          latestSecondaryText,
+          chosenLang === "auto" ? null : chosenLang
+        );
+
+        if (!finalSpoken) {
+          vmStatusEl.textContent = "ভাষা স্পষ্ট হয়নি — নিশ্চিত করুন:";
+          showLangConfirm();
+          return;
+        }
+        vmHeardEl.textContent = finalSpoken;
+        vmStatusEl.textContent = "Thinking...";
+        await sendPrompt(finalSpoken, true);
+      };
+
+      primary.onstart = () => { isListening = true; setOrbActive(true); vmStatusEl.textContent = "শুনছি... (English বা বাংলা)"; };
+      primary.onresult = (ev) => {
+        const best = pickBestFromResults(ev.results);
+        if (best) {
+          latestPrimaryText = best;
+          vmHeardEl.textContent = reconcileDetectedText(latestPrimaryText, latestSecondaryText, chosenLang === "auto" ? null : chosenLang);
         }
       };
-      recognition.onerror = () => {
-        isListening = false;
-        setOrbActive(false);
-        vmStatusEl.textContent = "ভাষা শনাক্তে সমস্যা হয়েছে — নিশ্চিত করুন:";
-        showLangConfirm();
-      };
-      try { recognition.start(); } catch (e) { vmStatusEl.textContent = "আবার অরবে চাপ দিন"; }
+      primary.onend = () => { primaryEnded = true; finishAndSend(); };
+      primary.onerror = () => { primaryEnded = true; finishAndSend(); };
+
+      if (altRec) {
+        altRec.onresult = (ev) => {
+          const best = pickBestFromResults(ev.results);
+          if (best) {
+            latestSecondaryText = best;
+            vmHeardEl.textContent = reconcileDetectedText(latestPrimaryText, latestSecondaryText, null);
+          }
+        };
+        altRec.onend = () => { altEnded = true; finishAndSend(); };
+        altRec.onerror = () => { altEnded = true; finishAndSend(); };
+      }
+
+      recognition = primary;
+      secondaryRec = altRec;
+      try { primary.start(); } catch (e) { primaryEnded = true; finishAndSend(); }
+      if (altRec) { try { altRec.start(); } catch (e) { altEnded = true; } }
     }
 
     function compressImg(file, maxDim = 800, quality = 0.7) {
@@ -469,8 +557,8 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-          </script>
-            <script>
+  </script>
+    <script>
     function copyTextValue(text, btnEl) {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); }
@@ -660,6 +748,5 @@
 
     renderDrawerList(); renderScreen(); syncInputIcon();
   </script>
-  <script src="/static/noor-voice-chat.js"></script>
 </body>
 </html>
