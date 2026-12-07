@@ -64,16 +64,21 @@
     .edit-textarea { width: 100%; min-height: 64px; background: #050816; color: #ffffff; border: 1px solid rgba(148,163,184,0.3); border-radius: 8px; padding: 7px; font-size: 0.86rem; resize: vertical; outline: none; }
     .edit-btns { display: flex; justify-content: flex-end; gap: 6px; }
 
-    .composer-wrap { background: #050816; padding: 6px 12px 4px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; }
+    .composer-wrap { background: #050816; padding: 6px 12px 4px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; max-width: 100%; }
     .preview-strip { display: none; align-items: center; gap: 8px; background: #111827; border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 12px; padding: 6px 10px; }
     .preview-strip.show { display: flex; }
     .preview-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
     .preview-name { flex: 1; font-size: 0.78rem; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .composer-pill { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 999px; padding: 5px 8px 5px 10px; display: flex; align-items: center; gap: 8px; }
-    .plus-circle { width: 32px; height: 32px; border-radius: 50%; background: transparent; color: #e2e8f0; border: none; font-size: 1.35rem; cursor: pointer; flex-shrink: 0; }
-    .input-field { flex: 1; min-width: 0; background: transparent; border: none; color: #ffffff; font-size: 0.9rem; outline: none; }
+
+    .composer-pill { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 24px; padding: 5px 8px 5px 10px; display: flex; align-items: flex-end; gap: 8px; max-width: 100%; transition: border-radius 0.16s ease; }
+    .composer-pill.expanded { border-radius: 18px; }
+
+    .plus-circle { width: 32px; height: 32px; border-radius: 50%; background: transparent; color: #e2e8f0; border: none; font-size: 1.35rem; cursor: pointer; flex-shrink: 0; margin-bottom: 1px; }
+
+    .input-field { flex: 1; min-width: 0; background: transparent; border: none; color: #ffffff; font-size: 0.9rem; line-height: 1.42; min-height: 24px; max-height: 36dvh; height: 24px; padding: 3px 0; resize: none; overflow-y: auto; outline: none; word-break: break-word; transition: height 0.12s ease; }
     .input-field::placeholder { color: #94a3b8; }
-    .mic-icon-btn { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #e2e8f0; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    .mic-icon-btn { width: 34px; height: 34px; border-radius: 50%; background: transparent; color: #e2e8f0; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; margin-bottom: 1px; }
     .mic-icon-btn.active { background: rgba(59, 130, 246, 0.28); color: #93c5fd; }
     .wave-send-btn { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); box-shadow: 0 0 14px rgba(99, 102, 241, 0.5); color: #ffffff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
     .footer-brand { text-align: center; font-size: 0.7rem; color: #94a3b8; }
@@ -130,10 +135,10 @@
       <span id="previewName" class="preview-name">ছবি যুক্ত হয়েছে</span>
       <button type="button" class="tiny-btn" onclick="clearImage()">✕</button>
     </div>
-    <div class="composer-pill">
+    <div id="composerPill" class="composer-pill">
       <input type="file" id="imageInput" accept="image/*" style="display:none;" onchange="onImagePick(event)" />
       <button type="button" class="plus-circle" title="ছবি যুক্ত করুন" onclick="document.getElementById('imageInput').click()">+</button>
-      <input id="promptInput" class="input-field" type="text" placeholder="Ask NOOR anything..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleSendOrVoice();}" />
+      <textarea id="promptInput" class="input-field" rows="1" placeholder="Ask NOOR anything..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();handleSendOrVoice();}"></textarea>
       <button type="button" id="dictateBtn" class="mic-icon-btn" title="কথা বলে লিখুন" onclick="toggleDictation()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       </button>
@@ -165,8 +170,8 @@
     </div>
     <div style="height:8px;"></div>
   </section>
-    <script>
-    const STORE_KEY = "noor_studio_v11";
+  <script>
+    const STORE_KEY = "noor_studio_v12";
     const CATEGORIES = [
       { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
@@ -189,13 +194,28 @@
     }
 
     let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, isListening = false, currentAudio = null, activeController = null, editingIdx = null, speechSeq = 0;
-    const mainAreaEl = document.getElementById("mainArea"), promptInputEl = document.getElementById("promptInput"), waveSvgEl = document.getElementById("waveSvg"), sendSvgEl = document.getElementById("sendSvg");
+    const mainAreaEl = document.getElementById("mainArea"), promptInputEl = document.getElementById("promptInput"), composerPillEl = document.getElementById("composerPill"), waveSvgEl = document.getElementById("waveSvg"), sendSvgEl = document.getElementById("sendSvg");
     const drawerEl = document.getElementById("drawer"), dotMenuEl = document.getElementById("dotMenu"), backdropEl = document.getElementById("backdrop"), sessionListEl = document.getElementById("sessionList");
     const previewStripEl = document.getElementById("previewStrip"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput");
     const voiceModalEl = document.getElementById("voiceModal"), vmOrbEl = document.getElementById("vmOrb"), vmStatusEl = document.getElementById("vmStatus"), vmHeardEl = document.getElementById("vmHeard"), vmReplyEl = document.getElementById("vmReply");
 
     const PENCIL_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
     const DOUBLE_COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+
+    function autoExpandTextarea() {
+      if (!promptInputEl) return;
+      const baseHeight = 24;
+      const maxHeight = Math.round(window.innerHeight * 0.36);
+      promptInputEl.style.height = "auto";
+      const nextHeight = Math.min(maxHeight, Math.max(baseHeight, promptInputEl.scrollHeight));
+      promptInputEl.style.height = nextHeight + "px";
+      if (composerPillEl) {
+        composerPillEl.classList.toggle("expanded", nextHeight > 34);
+      }
+      if (typeof window.noorScrollBottom === "function") {
+        window.noorScrollBottom();
+      }
+    }
 
     function setOrbActive(active) {
       if (!vmOrbEl) return;
@@ -210,8 +230,14 @@
       try { localStorage.setItem(STORE_KEY, JSON.stringify({ chats: nonEmpty, activeId: state.activeId, prefs: state.prefs })); } catch (e) {}
     }
     function getCurrentChat() { return state.chats.find(c => c.id === state.activeId) || state.chats[0]; }
-    function syncInputIcon() { const hasAny = Boolean(promptInputEl.value.trim()) || Boolean(pendingImg); waveSvgEl.style.display = hasAny ? "none" : "block"; sendSvgEl.style.display = hasAny ? "block" : "none"; }
+    function syncInputIcon() {
+      const hasAny = Boolean(promptInputEl.value.trim()) || Boolean(pendingImg);
+      waveSvgEl.style.display = hasAny ? "none" : "block";
+      sendSvgEl.style.display = hasAny ? "block" : "none";
+      autoExpandTextarea();
+    }
     promptInputEl.addEventListener("input", syncInputIcon);
+    window.addEventListener("resize", autoExpandTextarea);
 
     function toggleDotMenu() { dotMenuEl.classList.toggle("open"); backdropEl.classList.toggle("open", dotMenuEl.classList.contains("open") || drawerEl.classList.contains("open")); }
     function closeDotMenu() { dotMenuEl.classList.remove("open"); }
@@ -304,7 +330,7 @@
       recognition.onresult = async (ev) => {
         const spoken = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : "";
         if (!spoken) { vmStatusEl.textContent = "আবার অরবে চাপ দিন"; return; }
-        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "ভাবছি..."; await sendPrompt(spoken, true);
+        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "Thinking..."; await sendPrompt(spoken, true);
       };
       recognition.onend = () => { isListening = false; if (!currentAudio || currentAudio.paused) setOrbActive(false); };
       recognition.onerror = () => { isListening = false; setOrbActive(false); vmStatusEl.textContent = "আবার অরবে চাপ দিন"; };
@@ -331,8 +357,8 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-    </script>
-      <script>
+  </script>
+    <script>
     function copyTextValue(text, btnEl) {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); }
@@ -344,7 +370,7 @@
       const trimmed = (newText || "").trim(); if (!trimmed) return;
       const chat = getCurrentChat(); cancelActiveStream(); stopSpeechOnly();
       const priorHistory = chat.messages.slice(0, msgIndex).slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
-      chat.messages[msgIndex].content = trimmed; chat.messages.splice(msgIndex + 1); chat.messages.push({ role: "assistant", content: "ভাবছি..." });
+      chat.messages[msgIndex].content = trimmed; chat.messages.splice(msgIndex + 1); chat.messages.push({ role: "assistant", content: "Thinking..." });
       const aIdx = chat.messages.length - 1; editingIdx = null; saveStore(); renderScreen();
       const controller = new AbortController(); activeController = controller; let firstToken = true;
       try {
@@ -388,7 +414,7 @@
       const chat = getCurrentChat(), priorHistory = chat.messages.slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
       if (!chat.messages.length) chat.title = (text || "Image chat").slice(0, 28);
       chat.messages.push({ role: "user", content: text, imageData: imgObj ? imgObj.dataUrl : null, imageMime: imgObj ? imgObj.mime : null });
-      chat.messages.push({ role: "assistant", content: "ভাবছি..." }); const aIdx = chat.messages.length - 1;
+      chat.messages.push({ role: "assistant", content: "Thinking..." }); const aIdx = chat.messages.length - 1;
       if (!fromModal) { promptInputEl.value = ""; clearImage(); syncInputIcon(); activeTab = "chats"; }
       saveStore(); renderScreen();
       if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
@@ -504,3 +530,6 @@
   <script src="/static/noor-voice-chat.js"></script>
 </body>
 </html>
+
+  
+  
