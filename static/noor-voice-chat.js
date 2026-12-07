@@ -1,24 +1,28 @@
 (function () {
-  function scrollChatToBottom() {
+  function forceBottomScroll() {
+    const area = document.getElementById("mainArea");
+    if (!area) return;
+    requestAnimationFrame(() => {
+      area.scrollTop = area.scrollHeight + 500;
+    });
+  }
+
+  const observer = new MutationObserver(() => {
+    forceBottomScroll();
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
     const area = document.getElementById("mainArea");
     if (area) {
-      area.scrollTop = area.scrollHeight;
+      observer.observe(area, { childList: true, subtree: true, characterData: true });
+      forceBottomScroll();
     }
-  }
-
-  function cleanForBanglaSpeech(raw) {
-    return (raw || "")
-      .replace(/[*#_`~]/g, " ")
-      .replace(/([।.!?])\s*/g, "$1 ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  window.noorCleanSpeech = cleanForBanglaSpeech;
-  window.noorScrollBottom = scrollChatToBottom;
-
-  window.addEventListener("load", function () {
-    setTimeout(scrollChatToBottom, 120);
   });
+
+  window.addEventListener("load", () => {
+    setTimeout(forceBottomScroll, 150);
+  });
+
+  window.noorScrollBottom = forceBottomScroll;
 })();
-               
+ 
