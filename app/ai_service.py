@@ -1,119 +1,157 @@
-import logging
-from typing import List, Optional, Tuple
+import os
+import re
+from typing import AsyncGenerator, Dict, List, Optional
+from urllib.parse import urlparse
+
+import httpx
+from bs4 import BeautifulSoup
+from ddgs import DDGS
 from google import genai
 from google.genai import types
-from google.genai.errors import APIError
-
-from app.config import settings
-from app.models import ChatMessage
-
-logger = logging.getLogger("noor_ai.service")
 
 
-class AIServiceError(Exception):
-    def __init__(self, message: str, status_code: int = 500):
-        self.message = message
-        self.status_code = status_code
-        super().__init__(self.message)
+def get_gemini_client() -> genai.Client:
+    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if api_key:
+        return genai.Client(api_key=api_key)
+    return genai.Client()
 
 
-class GeminiService:
-    def __init__(self) -> None:
-        self._client: Optional[genai.Client] = None
-        if settings.GEMINI_API_KEY:
-            self._client = genai.Client(api_key=settings.GEMINI_API_KEY)
+def extract_urls(text: str) -> List[str]:
+    if not text:
+        return []
+    urls = re.findall(r"https?://[^\s<>'\"]+", text)
+    cleaned: List[str] = []
+    for u in urls:
+        u = u.rstrip(").,!?]")
+        parsed = urlparse(u)
+        if parsed.scheme in ("http", "https") and parsed.netloc:
+            cleaned.append(u)
+    return cleaned[:3]
 
-    @property
-    def is_configured(self) -> bool:
-        return self._client is not None
 
-    def _build_contents(
-        self, history: List[ChatMessage], current_message: str
-    ) -> List[types.Content]:
-        trimmed = history[-settings.MAX_HISTORY_MESSAGES :]
-        contents: List[types.Content] = [
-            types.Content(
-                role=item.role,
-                parts=[types.Part.from_text(text=item.content)],
+async def fetch_url_summary(url: str, max_chars: int = 3500) -> str:
+    try:
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; NOOR-AI/1.0)"}
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True, headers=headers) as http:
+            resp = await http.get(url)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for tag in soup(["script", "style", "noscript", "svg"]):
+                tag.decompose()
+            title = soup.title.string.strip() if soup.title and soup.title.string else url
+            lines = [line.strip() for line in soup.get_text("\n").splitlines() if line.strip()]
+            body = " ".join(lines)[:max_chars]
+            return f"Source URL: {url}\nTitle: {title}\nExtracted Content: {body}"
+    except Exception as exc:
+        return f"Source URL: {url}\nNote: Could not read full page directly ({exc})."
+
+
+def search_web_snippets(query: str, max_results: int = 6) -> List[Dict[str, str]]:
+    if not query.strip():
+        return []
+    results: List[Dict[str, str]] = []
+    try:
+        with DDGS() as ddgs:
+            for item in ddgs.text(query, max_results=max_results):
+                results.append({
+                    "title": item.get("title", ""),
+                    "href": item.get("href", ""),
+                    "body": item.get("body", ""),
+                })
+    except Exception:
+        pass
+    return results
+
+
+async def build_search_context(message: str) -> str:
+    sections: List[str] = []
+    urls = extract_urls(message)
+    for u in urls:
+        sections.append(await fetch_url_summary(u))
+
+    hits = search_web_snippets(message, max_results=6)
+    if hits:
+        formatted = []
+        for idx, h in enumerate(hits, start=1):
+            formatted.append(
+                f"{idx}. {h.get('title')}\n   Link: {h.get('href')}\n   Summary: {h.get('body')}"
             )
-            for item in trimmed
-        ]
-        contents.append(
-            types.Content(
-                role="user",
-                parts=[types.Part.from_text(text=current_message)],
-            )
-        )
-        return contents
+        sections.append("Web Search Results:\n" + "\n".join(formatted))
 
-    async def generate_reply(
-        self,
-        message: str,
-        history: List[ChatMessage],
-        custom_system_prompt: Optional[str] = None,
-        temperature: float = 0.7,
-    ) -> Tuple[str, str]:
-        if not self._client:
-            raise AIServiceError(
-                "সার্ভারে GEMINI_API_KEY সেট করা নেই। Render Environment Variables-এ Key যোগ করুন।",
-                status_code=503,
-            )
+    return "\n\n".join(sections)
 
-        instruction = settings.SYSTEM_INSTRUCTION
-        if custom_system_prompt and custom_system_prompt.strip():
-            instruction = f"{instruction}\n\nUser Instruction:\n{custom_system_prompt.strip()}"
 
-        contents = self._build_contents(history, message)
-        config = types.GenerateContentConfig(
-            system_instruction=instruction,
-            temperature=temperature,
-            max_output_tokens=2048,
-        )
+def build_prompt_with_context(
+    message: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    memories: Optional[List[str]] = None,
+    web_context: str = "",
+) -> str:
+    parts: List[str] = []
 
-        models_to_try: List[str] = [settings.GEMINI_MODEL]
-        if settings.FALLBACK_MODEL and settings.FALLBACK_MODEL not in models_to_try:
-            models_to_try.append(settings.FALLBACK_MODEL)
+    if memories:
+        parts.append("Relevant Past Context:\n" + "\n".join(memories[:10]))
 
-        last_error: Optional[Exception] = None
+    if history:
+        hist_lines = []
+        for m in history[-20:]:
+            role = m.get("role", "user")
+            content = m.get("content", "")
+            if content:
+                hist_lines.append(f"{role.capitalize()}: {content}")
+        if hist_lines:
+            parts.append("Conversation History:\n" + "\n".join(hist_lines))
 
-        for model_name in models_to_try:
-            try:
-                response = await self._client.aio.models.generate_content(
-                    model=model_name,
-                    contents=contents,
-                    config=config,
-                )
-                if response and response.text and response.text.strip():
-                    return response.text.strip(), model_name
-                raise AIServiceError("AI মডেল থেকে কোনো উত্তর পাওয়া যায়নি।", status_code=502)
-
-            except APIError as exc:
-                last_error = exc
-                logger.warning("Gemini APIError on %s (%s): %s", model_name, exc.code, exc.message)
-                if exc.code == 429:
-                    raise AIServiceError(
-                        "ফ্রি-টিয়ার রিকোয়েস্ট সীমা সাময়িকভাবে পূর্ণ হয়েছে। কয়েক সেকেন্ড অপেক্ষা করে আবার চেষ্টা করুন।",
-                        status_code=429,
-                    ) from exc
-                if exc.code in (401, 403):
-                    raise AIServiceError(
-                        "GEMINI_API_KEY সঠিক নয় বা সক্রিয় নয়। অনুগ্রহ করে API Key যাচাই করুন।",
-                        status_code=502,
-                    ) from exc
-                continue
-
-            except AIServiceError:
-                raise
-            except Exception as exc:
-                last_error = exc
-                logger.exception("Unexpected error on model %s", model_name)
-                continue
-
-        raise AIServiceError(
-            f"AI সার্ভিসে সাময়িক সমস্যা হয়েছে ({type(last_error).__name__})। একটু পর আবার চেষ্টা করুন।",
-            status_code=502,
+    if web_context:
+        parts.append(
+            "Live Internet Research Data (use this to answer accurately and include source links):\n"
+            + web_context
         )
 
+    parts.append(f"Current User Question:\n{message}")
+    return "\n\n---\n\n".join(parts)
 
-gemini_service = GeminiService()
-          
+
+async def stream_noor_reply(
+    message: str,
+    history: Optional[List[Dict[str, str]]] = None,
+    memories: Optional[List[str]] = None,
+    enable_web_search: bool = True,
+    model_name: str = "gemini-2.5-flash",
+) -> AsyncGenerator[str, None]:
+    client = get_gemini_client()
+    web_context = ""
+    if enable_web_search:
+        web_context = await build_search_context(message)
+
+    final_prompt = build_prompt_with_context(
+        message=message,
+        history=history,
+        memories=memories,
+        web_context=web_context,
+    )
+
+    system_instruction = (
+        "You are NOOR, a helpful, intelligent AI assistant. "
+        "Understand and reply in the language the user uses (Bangla, English, or any other language). "
+        "When live web search results or webpage contents are provided, organize the facts clearly, "
+        "include direct source links when available, and clearly state if any detail is unverified."
+    )
+
+    tools = [types.Tool(google_search=types.GoogleSearch())] if enable_web_search else None
+    config = types.GenerateContentConfig(
+        system_instruction=system_instruction,
+        tools=tools,
+    )
+
+    response = client.models.generate_content_stream(
+        model=model_name,
+        contents=final_prompt,
+        config=config,
+    )
+
+    for chunk in response:
+        text = getattr(chunk, "text", None)
+        if text:
+            yield text
