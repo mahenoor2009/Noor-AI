@@ -63,8 +63,7 @@
     .edit-box { width: 100%; max-width: 340px; background: #0b1228; border: 1px solid #60a5fa; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
     .edit-textarea { width: 100%; min-height: 64px; background: #050816; color: #ffffff; border: 1px solid rgba(148,163,184,0.3); border-radius: 8px; padding: 7px; font-size: 0.86rem; resize: vertical; outline: none; }
     .edit-btns { display: flex; justify-content: flex-end; gap: 6px; }
-
-    .composer-wrap { background: #050816; padding: 6px 12px 4px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; max-width: 100%; }
+        .composer-wrap { background: #050816; padding: 6px 12px 4px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px; max-width: 100%; }
     .preview-strip { display: none; align-items: center; gap: 8px; background: #111827; border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 12px; padding: 6px 10px; }
     .preview-strip.show { display: flex; }
     .preview-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
@@ -176,9 +175,9 @@
       <div id="vmReply" style="display:none;"></div>
     </div>
     <div style="height:8px;"></div>
-  </section>
-    <script>
-    const STORE_KEY = "noor_studio_v15";
+      </section>
+       <script>
+    const STORE_KEY = "noor_studio_v18";
     const CATEGORIES = [
       { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
@@ -190,7 +189,7 @@
 
     function makeChat(title = "New Chat") { return { id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title, messages: [] }; }
     function loadStore() {
-      let chats = [], prefs = { style: "Natural", speed: 1.0, language: "auto" };
+      let chats = [], prefs = { style: "Natural", speed: 1.0, language: "auto", stt_lang: "en-US", web_search: true };
       try {
         const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
         if (raw && Array.isArray(raw.chats)) chats = raw.chats.filter(c => Array.isArray(c.messages) && c.messages.length > 0);
@@ -200,7 +199,7 @@
       return { chats: [fresh, ...chats], activeId: fresh.id, prefs };
     }
 
-    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, secondaryRec = null, isListening = false, currentAudio = null, activeController = null, editingIdx = null, speechSeq = 0, isSendingPrompt = false, lastVoiceOpenAt = 0, pendingLangMode = null, latestPrimaryText = "", latestSecondaryText = "";
+    let state = loadStore(), activeTab = "home", pendingImg = null, recognition = null, isListening = false, currentAudio = null, activeController = null, editingIdx = null, speechSeq = 0, isSendingPrompt = false, lastVoiceOpenAt = 0, pendingLangMode = null, latestSpokenText = "";
     const mainAreaEl = document.getElementById("mainArea"), promptInputEl = document.getElementById("promptInput"), composerPillEl = document.getElementById("composerPill"), waveSvgEl = document.getElementById("waveSvg"), sendSvgEl = document.getElementById("sendSvg");
     const drawerEl = document.getElementById("drawer"), dotMenuEl = document.getElementById("dotMenu"), backdropEl = document.getElementById("backdrop"), sessionListEl = document.getElementById("sessionList");
     const previewStripEl = document.getElementById("previewStrip"), previewImgEl = document.getElementById("previewImg"), previewNameEl = document.getElementById("previewName"), imageInputEl = document.getElementById("imageInput");
@@ -209,75 +208,30 @@
     const PENCIL_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
     const DOUBLE_COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 
+    async function syncServerConfig() {
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (!cfg || typeof cfg !== "object") return;
+        if (cfg.style) state.prefs.style = String(cfg.style);
+        if (typeof cfg.speed === "number") state.prefs.speed = cfg.speed;
+        if (cfg.language) state.prefs.language = String(cfg.language);
+        if (cfg.stt_lang) state.prefs.stt_lang = String(cfg.stt_lang);
+        if (typeof cfg.web_search === "boolean") state.prefs.web_search = cfg.web_search;
+        saveStore();
+      } catch (e) {}
+    }
+
     function hideLangConfirm() { if (langConfirmRowEl) langConfirmRowEl.classList.remove("show"); }
     function showLangConfirm() { if (langConfirmRowEl) langConfirmRowEl.classList.add("show"); }
 
-    function scoreScript(text) {
-      const bnMatches = (text || "").match(/[\u0980-\u09FF]/g) || [];
-      const enMatches = (text || "").match(/[A-Za-z]/g) || [];
-      const words = (text || "").trim().split(/\s+/).filter(Boolean);
-      const latinWords = words.filter(w => /^[A-Za-z0-9'’.-]+$/.test(w)).length;
-      return { bn: bnMatches.length, en: enMatches.length, latinWords, totalWords: words.length };
-    }
-
-    function pickBestFromResults(results) {
-      if (!results || !results.length) return "";
-      let parts = [];
-      for (let r = 0; r < results.length; r++) {
-        const altSet = results[r];
-        if (!altSet || !altSet.length) continue;
-        let best = altSet[0].transcript || "";
-        let bestScore = -999;
-        for (let a = 0; a < altSet.length; a++) {
-          const cand = (altSet[a].transcript || "").trim();
-          if (!cand) continue;
-          const sc = scoreScript(cand);
-          const score = sc.latinWords * 3 + sc.en * 1.5 + sc.bn * 1.2 - a * 0.4;
-          if (score > bestScore) { bestScore = score; best = cand; }
-        }
-        if (best) parts.push(best);
-      }
-      return parts.join(" ").trim();
-    }
-
-    function reconcileDetectedText(enText, bnText, forcedLang = null) {
-      const cleanEn = (enText || "").trim();
-      const cleanBn = (bnText || "").trim();
-      if (forcedLang === "en-US") return cleanEn || cleanBn;
-      if (forcedLang === "bn-BD") return cleanBn || cleanEn;
-
-      if (!cleanEn && !cleanBn) return "";
-      if (!cleanEn) return cleanBn;
-      if (!cleanBn) return cleanEn;
-
-      const scEn = scoreScript(cleanEn);
-      const scBn = scoreScript(cleanBn);
-
-      if (scEn.en > 0 && scBn.bn > 0) {
-        const enWords = cleanEn.split(/\s+/);
-        const bnWords = cleanBn.split(/\s+/);
-        if (enWords.length === bnWords.length && enWords.length > 1) {
-          return enWords.map((ew, idx) => {
-            const bw = bnWords[idx] || "";
-            if (/^[A-Za-z0-9'’.-]+$/.test(ew)) return ew;
-            return bw || ew;
-          }).join(" ").trim();
-        }
-      }
-
-      if (scEn.latinWords >= 2 || (scEn.en > scBn.bn && scEn.en >= 3)) {
-        return cleanEn;
-      }
-      if (scBn.bn >= 2 && scEn.en === 0) {
-        return cleanBn;
-      }
-      return cleanEn.length >= cleanBn.length ? cleanEn : cleanBn;
-    }
-
-    function stopAllRecognizers() {
-      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
-      if (secondaryRec) { try { secondaryRec.stop(); } catch (e) {} secondaryRec = null; }
-      isListening = false;
+    function resolveLang(overrideLang = null) {
+      if (overrideLang) return overrideLang;
+      if (pendingLangMode) return pendingLangMode;
+      if (state.prefs.language === "en") return "en-US";
+      if (state.prefs.language === "bn") return "bn-BD";
+      return state.prefs.stt_lang || "en-US";
     }
 
     function autoExpandTextarea() {
@@ -355,10 +309,10 @@
       const mySeq = speechSeq, { speed, style, language } = state.prefs;
       const fastRate = Math.max(1.05, Math.min(1.45, (Number(speed) || 1.0) * 1.18));
       const hasBangla = /[\u0980-\u09FF]/.test(clean);
-      const isBanglaText = language === "bn" || (language !== "en" && hasBangla);
+      const isBanglaText = language === "bn" || (language === "auto" && hasBangla);
 
       try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 900), speed: fastRate, style, language: isBanglaText ? "bn" : "en" }) });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 900), speed: fastRate, style, language: language === "auto" ? (hasBangla ? "bn" : "en") : language }) });
         if (mySeq !== speechSeq) return;
         if (res.ok) {
           const url = URL.createObjectURL(await res.blob());
@@ -378,8 +332,8 @@
       }
 
       if (!window.speechSynthesis) return;
-      const utter = new SpeechSynthesisUtterance(clean); utter.lang = isBanglaText ? "bn-BD" : "en-US";
-      const chosen = pickSteadyVoice(utter.lang); if (chosen) utter.voice = chosen;
+      const utter = new SpeechSynthesisUtterance(clean); utter.lang = isBanglaText ? "bn-BD" : (language === "auto" ? "" : language);
+      const chosen = utter.lang ? pickSteadyVoice(utter.lang) : null; if (chosen) utter.voice = chosen;
       utter.rate = fastRate; utter.pitch = style === "Warm" ? 1.04 : 1.0;
       utter.onstart = () => { if (mySeq === speechSeq) { setOrbActive(true); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
       utter.onend = () => { if (mySeq === speechSeq) { setOrbActive(false); if (fromModal) vmStatusEl.textContent = "আবার অরবে চাপ দিন"; } };
@@ -394,7 +348,7 @@
       hideLangConfirm();
       closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "অরবে চাপ দিয়ে কথা বলুন";
     }
-    function closeVoiceModal() { stopAllRecognizers(); pendingLangMode = null; latestPrimaryText = ""; latestSecondaryText = ""; hideLangConfirm(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
+    function closeVoiceModal() { if (recognition && isListening) { try { recognition.stop(); } catch (e) {} } isListening = false; pendingLangMode = null; latestSpokenText = ""; hideLangConfirm(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
 
     function confirmVoiceLang(langCode) {
       pendingLangMode = langCode;
@@ -402,139 +356,78 @@
       startVoiceTurn(langCode);
     }
 
-    function toggleDictation(overrideLang = null) {
+    function toggleDictation() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
       stopSpeechOnly();
-      if (isListening) { stopAllRecognizers(); document.getElementById("dictateBtn").classList.remove("active"); return; }
-
-      const activePref = overrideLang || (state.prefs.language === "en" ? "en-US" : state.prefs.language === "bn" ? "bn-BD" : "auto");
-      let enBuf = "", bnBuf = "";
-
-      const primary = new SpeechRec();
-      primary.lang = activePref === "bn-BD" ? "bn-BD" : "en-US";
-      primary.interimResults = true;
-      primary.maxAlternatives = 3;
-
-      let altRec = null;
-      if (activePref === "auto") {
-        try {
-          altRec = new SpeechRec();
-          altRec.lang = "bn-BD";
-          altRec.interimResults = true;
-          altRec.maxAlternatives = 3;
-        } catch (e) { altRec = null; }
-      }
-
-      const updateComposerFromBuffers = () => {
-        const merged = reconcileDetectedText(enBuf, bnBuf, activePref === "auto" ? null : activePref);
-        if (merged) {
-          promptInputEl.value = merged;
-          syncInputIcon();
-        }
+      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
+      recognition = new SpeechRec();
+      recognition.lang = resolveLang();
+      recognition.interimResults = true;
+      recognition.onstart = () => { isListening = true; document.getElementById("dictateBtn").classList.add("active"); };
+      recognition.onresult = (ev) => {
+        const txt = (ev.results[ev.results.length - 1] && ev.results[ev.results.length - 1][0] && ev.results[ev.results.length - 1][0].transcript) ? ev.results[ev.results.length - 1][0].transcript.trim() : "";
+        if (txt) { promptInputEl.value = txt; syncInputIcon(); }
       };
-
-      primary.onstart = () => { isListening = true; document.getElementById("dictateBtn").classList.add("active"); };
-      primary.onresult = (ev) => {
-        const txt = pickBestFromResults(ev.results);
-        if (primary.lang === "en-US") enBuf = txt; else bnBuf = txt;
-        updateComposerFromBuffers();
-      };
-      primary.onend = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); promptInputEl.focus(); };
-      primary.onerror = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); };
-
-      if (altRec) {
-        altRec.onresult = (ev) => {
-          const txt = pickBestFromResults(ev.results);
-          if (txt) bnBuf = txt;
-          updateComposerFromBuffers();
-        };
-        altRec.onerror = () => {};
-      }
-
-      recognition = primary;
-      secondaryRec = altRec;
-      try { primary.start(); } catch (e) {}
-      if (altRec) { try { altRec.start(); } catch (e) {} }
+      recognition.onend = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); promptInputEl.focus(); };
+      recognition.onerror = () => { isListening = false; document.getElementById("dictateBtn").classList.remove("active"); };
+      try { recognition.start(); } catch (e) {}
     }
 
     function startVoiceTurn(overrideLang = null) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
-      stopSpeechOnly(); cancelActiveStream(); hideLangConfirm();
-      latestPrimaryText = ""; latestSecondaryText = "";
-      if (isListening) { stopAllRecognizers(); setOrbActive(false); vmStatusEl.textContent = "আবার অরবে চাপ দিন"; return; }
+      stopSpeechOnly(); cancelActiveStream(); hideLangConfirm(); latestSpokenText = "";
+      if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
+      const activeLang = resolveLang(overrideLang);
+      recognition = new SpeechRec();
+      recognition.lang = activeLang;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      let gotFinal = false;
 
-      const chosenLang = overrideLang || pendingLangMode || (state.prefs.language === "en" ? "en-US" : state.prefs.language === "bn" ? "bn-BD" : "auto");
-      pendingLangMode = null;
-
-      const primary = new SpeechRec();
-      primary.lang = chosenLang === "bn-BD" ? "bn-BD" : "en-US";
-      primary.continuous = false;
-      primary.interimResults = true;
-      primary.maxAlternatives = 3;
-
-      let altRec = null;
-      if (chosenLang === "auto") {
-        try {
-          altRec = new SpeechRec();
-          altRec.lang = "bn-BD";
-          altRec.continuous = false;
-          altRec.interimResults = true;
-          altRec.maxAlternatives = 3;
-        } catch (e) { altRec = null; }
-      }
-
-      let primaryEnded = false, altEnded = !altRec, handledResult = false;
-
-      const finishAndSend = async () => {
-        if (handledResult) return;
-        if (!primaryEnded || !altEnded) return;
-        handledResult = true;
-        stopAllRecognizers();
-        if (!currentAudio || currentAudio.paused) setOrbActive(false);
-
-        const finalSpoken = reconcileDetectedText(
-          latestPrimaryText,
-          latestSecondaryText,
-          chosenLang === "auto" ? null : chosenLang
-        );
-
-        if (!finalSpoken) {
-          vmStatusEl.textContent = "ভাষা স্পষ্ট হয়নি — নিশ্চিত করুন:";
-          showLangConfirm();
-          return;
-        }
-        vmHeardEl.textContent = finalSpoken;
-        vmStatusEl.textContent = "Thinking...";
-        await sendPrompt(finalSpoken, true);
+      recognition.onstart = () => {
+        isListening = true;
+        setOrbActive(true);
+        vmStatusEl.textContent = activeLang === "bn-BD" ? "শুনছি... (বাংলা)" : "Listening... (English)";
       };
-
-      primary.onstart = () => { isListening = true; setOrbActive(true); vmStatusEl.textContent = "শুনছি... (English বা বাংলা)"; };
-      primary.onresult = (ev) => {
-        const best = pickBestFromResults(ev.results);
-        if (best) {
-          latestPrimaryText = best;
-          vmHeardEl.textContent = reconcileDetectedText(latestPrimaryText, latestSecondaryText, chosenLang === "auto" ? null : chosenLang);
+      recognition.onresult = async (ev) => {
+        const lastRes = ev.results[ev.results.length - 1];
+        const spoken = (lastRes && lastRes[0] && lastRes[0].transcript) ? lastRes[0].transcript.trim() : "";
+        if (spoken) {
+          latestSpokenText = spoken;
+          vmHeardEl.textContent = spoken;
         }
-      };
-      primary.onend = () => { primaryEnded = true; finishAndSend(); };
-      primary.onerror = () => { primaryEnded = true; finishAndSend(); };
-
-      if (altRec) {
-        altRec.onresult = (ev) => {
-          const best = pickBestFromResults(ev.results);
-          if (best) {
-            latestSecondaryText = best;
-            vmHeardEl.textContent = reconcileDetectedText(latestPrimaryText, latestSecondaryText, null);
+        if (lastRes && lastRes.isFinal) {
+          gotFinal = true;
+          if (!spoken) {
+            setOrbActive(false);
+            vmStatusEl.textContent = "ভাষা নিশ্চিত করুন:";
+            showLangConfirm();
+            return;
           }
-        };
-        altRec.onend = () => { altEnded = true; finishAndSend(); };
-        altRec.onerror = () => { altEnded = true; finishAndSend(); };
-      }
-
-      recognition = primary;
-      secondaryRec = altRec;
-      try { primary.start(); } catch (e) { primaryEnded = true; finishAndSend(); }
-      if (altRec) { try { altRec.start(); } catch (e) { altEnded = true; } }
+          vmStatusEl.textContent = "Thinking...";
+          await sendPrompt(spoken, true);
+        }
+      };
+      recognition.onend = async () => {
+        isListening = false;
+        if (!currentAudio || currentAudio.paused) setOrbActive(false);
+        if (!gotFinal) {
+          if (latestSpokenText) {
+            vmStatusEl.textContent = "Thinking...";
+            await sendPrompt(latestSpokenText, true);
+          } else {
+            vmStatusEl.textContent = "ভাষা নিশ্চিত করুন:";
+            showLangConfirm();
+          }
+        }
+      };
+      recognition.onerror = () => {
+        isListening = false;
+        setOrbActive(false);
+        vmStatusEl.textContent = "ভাষা নিশ্চিত করুন:";
+        showLangConfirm();
+      };
+      try { recognition.start(); } catch (e) { vmStatusEl.textContent = "আবার অরবে চাপ দিন"; }
     }
 
     function compressImg(file, maxDim = 800, quality = 0.7) {
@@ -557,7 +450,7 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-  </script>
+       </script>
     <script>
     function copyTextValue(text, btnEl) {
       if (!text) return;
@@ -594,7 +487,7 @@
       const aIdx = chat.messages.length - 1; editingIdx = null; saveStore(); renderScreen();
       const controller = new AbortController(); activeController = controller; let firstToken = true;
       try {
-        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: trimmed, history: priorHistory, memories: buildRichMemories(chat.id), enable_web_search: true }) });
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: trimmed, history: priorHistory, memories: buildRichMemories(chat.id), enable_web_search: state.prefs.web_search !== false }) });
         if (!res.ok || !res.body) throw new Error("Stream failed");
         const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "";
         while (true) {
@@ -633,7 +526,7 @@
       if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
 
       try {
-        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: rawText, history: priorHistory, memories: buildRichMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null, enable_web_search: true }) });
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: rawText, history: priorHistory, memories: buildRichMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null, enable_web_search: state.prefs.web_search !== false }) });
         if (!res.ok || !res.body) throw new Error("Stream failed");
         const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "", firstToken = true;
         while (true) {
@@ -739,14 +632,14 @@
           <div style="font-size:1rem;font-weight:700;color:#fff;">Voice & Assistant Settings</div>
           <label style="font-size:0.78rem;color:#93c5fd;">Voice Style <select id="prefStyle" style="width:100%;margin-top:5px;background:#090d1f;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px;"><option value="Natural" ${state.prefs.style === "Natural" ? "selected" : ""}>Natural</option><option value="Warm" ${state.prefs.style === "Warm" ? "selected" : ""}>Warm</option><option value="Clear" ${state.prefs.style === "Clear" ? "selected" : ""}>Clear</option></select></label>
           <label style="font-size:0.78rem;color:#93c5fd;">Speaking Speed <select id="prefSpeed" style="width:100%;margin-top:5px;background:#090d1f;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px;"><option value="0.85" ${Number(state.prefs.speed) === 0.85 ? "selected" : ""}>0.85x</option><option value="1" ${Number(state.prefs.speed) === 1 ? "selected" : ""}>1x</option><option value="1.15" ${Number(state.prefs.speed) === 1.15 ? "selected" : ""}>1.15x</option></select></label>
-          <label style="font-size:0.78rem;color:#93c5fd;">Language <select id="prefLang" style="width:100%;margin-top:5px;background:#090d1f;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px;"><option value="auto" ${state.prefs.language === "auto" ? "selected" : ""}>Auto (বাংলা + English)</option><option value="bn" ${state.prefs.language === "bn" ? "selected" : ""}>বাংলা</option><option value="en" ${state.prefs.language === "en" ? "selected" : ""}>English</option></select></label>
+          <label style="font-size:0.78rem;color:#93c5fd;">Language <select id="prefLang" style="width:100%;margin-top:5px;background:#090d1f;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px;"><option value="auto" ${state.prefs.language === "auto" ? "selected" : ""}>Auto (All Languages)</option><option value="bn" ${state.prefs.language === "bn" ? "selected" : ""}>বাংলা</option><option value="en" ${state.prefs.language === "en" ? "selected" : ""}>English</option></select></label>
           <button type="button" id="savePrefBtn" style="background:#3b82f6;color:#fff;border:none;border-radius:10px;padding:9px;font-weight:700;cursor:pointer;">সেটিংস সংরক্ষণ করুন</button>`;
         mainAreaEl.appendChild(box);
         document.getElementById("savePrefBtn").onclick = () => { state.prefs.style = document.getElementById("prefStyle").value; state.prefs.speed = parseFloat(document.getElementById("prefSpeed").value); state.prefs.language = document.getElementById("prefLang").value; saveStore(); alert("Voice সেটিংস সংরক্ষিত হয়েছে।"); };
       }
     }
 
-    renderDrawerList(); renderScreen(); syncInputIcon();
+    renderDrawerList(); renderScreen(); syncInputIcon(); syncServerConfig();
   </script>
 </body>
 </html>
