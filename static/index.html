@@ -82,18 +82,12 @@
     .nav-tab { background: transparent; border: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.7rem; font-weight: 600; cursor: pointer; padding: 3px 0; }
     .nav-tab.active { color: #60a5fa; }
 
-    .voice-modal { display: none; position: fixed; inset: 0; background: #050816; z-index: 70; flex-direction: column; justify-content: space-between; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); }
+    .voice-modal { display: none; position: fixed; inset: 0; background: #000000; z-index: 70; flex-direction: column; justify-content: space-between; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); }
     .voice-modal.open { display: flex; }
     .vm-top { display: flex; justify-content: space-between; align-items: center; }
-    .vm-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-    .vm-orb { width: 152px; height: 152px; border-radius: 50%; border: 2px solid #93c5fd; background: radial-gradient(circle at 40% 30%, #60a5fa, #1e3a8a 65%, #060b1f 100%); box-shadow: 0 0 42px rgba(59, 130, 246, 0.5); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; font-weight: 800; color: #fff; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
-    .vm-orb.pulsing { transform: scale(1.07); box-shadow: 0 0 60px rgba(129, 140, 248, 0.8); }
-    .vm-status { font-size: 0.9rem; font-weight: 600; color: #f8fafc; }
-    .vm-sub { font-size: 0.76rem; color: #93c5fd; }
-    .vm-box { width: 100%; max-width: 420px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 14px; padding: 9px 12px; font-size: 0.84rem; color: #e2e8f0; max-height: 110px; overflow-y: auto; }
-    .vm-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-    .vm-pill { background: #111827; color: #f8fafc; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 999px; padding: 9px 14px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .vm-pill.solid { background: #3b82f6; border: none; font-weight: 700; }
+    .vm-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+    .vm-orb { width: 176px; height: 176px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 68% 24%, #ffffff 0%, #c4b5fd 14%, #7c3aed 38%, #2563eb 68%, #090d24 94%); box-shadow: 0 0 42px rgba(139,92,246,0.55), 0 0 80px rgba(37,99,235,0.35), inset -12px -14px 28px rgba(15,23,42,0.85); border: 1.5px solid rgba(196,181,253,0.45); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .vm-status { font-size: 0.78rem; color: #c4b5fd; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -158,23 +152,21 @@
     <button type="button" id="tabSettings" class="nav-tab" onclick="switchTab('settings')"><span>⚙</span><span>Settings</span></button>
   </nav>
 
-  <section id="voiceModal" class="voice-modal" style="background:#000000;justify-content:space-between;padding:18px 16px calc(22px + env(safe-area-inset-bottom));">
+  <section id="voiceModal" class="voice-modal">
     <div class="vm-top">
       <button type="button" class="circle-btn" style="width:42px;height:42px;background:rgba(30,32,40,0.85);border-color:rgba(255,255,255,0.12);font-size:1.15rem;" title="বন্ধ করুন" onclick="closeVoiceModal()">✕</button>
-      <div id="vmStatus" style="font-size:0.78rem;color:#c4b5fd;font-weight:600;">অরবে চাপ দিয়ে কথা বলুন</div>
+      <div id="vmStatus" class="vm-status">অরবে চাপ দিয়ে কথা বলুন</div>
       <button type="button" class="circle-btn" style="width:42px;height:42px;background:rgba(30,32,40,0.85);border-color:rgba(255,255,255,0.12);" title="Settings" onclick="closeVoiceModal();switchTab('settings');">⋮</button>
     </div>
-
-    <div class="vm-center" style="gap:18px;">
-      <div id="vmOrb" onclick="startVoiceTurn()" style="width:176px;height:176px;border-radius:50%;cursor:pointer;position:relative;background:radial-gradient(circle at 68% 24%, #ffffff 0%, #c4b5fd 14%, #7c3aed 38%, #2563eb 68%, #090d24 94%);box-shadow:0 0 42px rgba(139,92,246,0.55), 0 0 80px rgba(37,99,235,0.35), inset -12px -14px 28px rgba(15,23,42,0.85);border:1.5px solid rgba(196,181,253,0.45);transition:transform 0.2s ease, box-shadow 0.2s ease;"></div>
+    <div class="vm-center">
+      <div id="vmOrb" class="vm-orb" onclick="startVoiceTurn()"></div>
       <div id="vmHeard" style="display:none;"></div>
       <div id="vmReply" style="display:none;"></div>
     </div>
-
     <div style="height:8px;"></div>
   </section>
     <script>
-    const STORE_KEY = "noor_studio_v8";
+    const STORE_KEY = "noor_studio_v11";
     const CATEGORIES = [
       { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
@@ -242,15 +234,6 @@
       if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
       if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
       setOrbActive(false);
-    }
-
-    function findBanglaVoice() {
-      if (!window.speechSynthesis) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find(v => {
-        const lang = (v.lang || "").toLowerCase(), name = (v.name || "").toLowerCase();
-        return lang.startsWith("bn") || name.includes("bangla") || name.includes("bengali");
-      }) || null;
     }
 
     function pickSteadyVoice(langCode) {
@@ -348,7 +331,9 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-          function copyTextValue(text, btnEl) {
+    </script>
+      <script>
+    function copyTextValue(text, btnEl) {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); }
       else { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
