@@ -491,7 +491,9 @@
     if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
       window.speechSynthesis.onvoiceschanged = () => pickSteadyVoice(state.prefs.language === "en" ? "en-US" : "bn-BD");
     }
-    renderDrawerList(); renderScreen(); syncInputIcon();
-  </script>
-</body>
-</html>
+           renderDrawerList(); renderScreen(); syncInputIcon();
+     </script>
+     <script src="/static/noor-voice-chat.js"></script>
+   </body>
+   </html>
+   
