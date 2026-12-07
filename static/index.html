@@ -36,7 +36,7 @@
     .backdrop { display: none; position: fixed; inset: 59px 0 0 0; background: rgba(2, 6, 23, 0.65); z-index: 50; }
     .backdrop.open { display: block; }
 
-    .main-area { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 10px; background: radial-gradient(circle at 50% 14%, rgba(37, 99, 235, 0.28) 0%, rgba(5, 8, 22, 0) 52%), linear-gradient(180deg, #070c22 0%, #050816 55%, #040611 100%); display: flex; flex-direction: column; gap: 14px; }
+    .main-area { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 12px; background: radial-gradient(circle at 50% 14%, rgba(37, 99, 235, 0.28) 0%, rgba(5, 8, 22, 0) 52%), linear-gradient(180deg, #070c22 0%, #050816 55%, #040611 100%); display: flex; flex-direction: column; gap: 14px; }
     .hero-block { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px; padding-top: 2px; }
     .hero-orb { width: 108px; height: 108px; border-radius: 50%; border: 2px solid #7dd3fc; background: radial-gradient(circle at 35% 28%, rgba(125, 211, 252, 0.65), rgba(29, 78, 216, 0.35) 55%, rgba(6, 11, 31, 0.95) 85%); box-shadow: 0 0 28px rgba(59, 130, 246, 0.55); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 800; color: #ffffff; }
     .hero-title { font-size: 1.32rem; font-weight: 800; color: #ffffff; }
@@ -143,7 +143,7 @@
       <button type="button" id="dictateBtn" class="mic-icon-btn" title="কথা বলে লিখুন" onclick="toggleDictation()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
       </button>
-      <button type="button" id="waveActionBtn" class="wave-send-btn" title="Live Voice / Send" onclick="handleSendOrVoice()">
+      <button type="button" id="waveActionBtn" class="wave-send-btn" title="Live Voice Chat" onclick="handleSendOrVoice()">
         <svg id="waveSvg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="9" x2="5" y2="15"/><line x1="9.5" y1="5" x2="9.5" y2="19"/><line x1="14" y1="7" x2="14" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="14"/></svg>
         <svg id="sendSvg" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.6 22 12 3.4 3.4l.01 6.6L15 12l-11.59 2z"/></svg>
       </button>
@@ -158,32 +158,23 @@
     <button type="button" id="tabSettings" class="nav-tab" onclick="switchTab('settings')"><span>⚙</span><span>Settings</span></button>
   </nav>
 
-  <section id="voiceModal" class="voice-modal">
+  <section id="voiceModal" class="voice-modal" style="background:#000000;justify-content:space-between;padding:18px 16px calc(22px + env(safe-area-inset-bottom));">
     <div class="vm-top">
-      <button type="button" class="circle-btn" title="বন্ধ করুন" onclick="closeVoiceModal()">✕</button>
-      <span style="font-size:0.84rem;font-weight:700;color:#93c5fd;">NOOR LIVE VOICE</span>
-      <button type="button" class="circle-btn" title="Settings" onclick="closeVoiceModal();switchTab('settings');">⚙</button>
+      <button type="button" class="circle-btn" style="width:42px;height:42px;background:rgba(30,32,40,0.85);border-color:rgba(255,255,255,0.12);font-size:1.15rem;" title="বন্ধ করুন" onclick="closeVoiceModal()">✕</button>
+      <div id="vmStatus" style="font-size:0.78rem;color:#c4b5fd;font-weight:600;">অরবে চাপ দিয়ে কথা বলুন</div>
+      <button type="button" class="circle-btn" style="width:42px;height:42px;background:rgba(30,32,40,0.85);border-color:rgba(255,255,255,0.12);" title="Settings" onclick="closeVoiceModal();switchTab('settings');">⋮</button>
     </div>
-    <div class="vm-center">
-      <div id="vmOrb" class="vm-orb" onclick="startVoiceTurn()">N</div>
-      <div id="vmStatus" class="vm-status">অরবে বা 'কথা বলুন' বাটনে চাপ দিয়ে কথা বলুন</div>
-      <div id="vmSub" class="vm-sub">ধাপ ১: বলুন → ধাপ ২: উত্তর দেখুন → ধাপ ৩: স্থিতিশীল কণ্ঠে শুনুন</div>
-      <div id="vmHeard" class="vm-box">আপনার কথা এখানে দেখা যাবে...</div>
-      <div id="vmReply" class="vm-box">NOOR একটানা পরিষ্কার কণ্ঠে উত্তর দেবে।</div>
+
+    <div class="vm-center" style="gap:18px;">
+      <div id="vmOrb" onclick="startVoiceTurn()" style="width:176px;height:176px;border-radius:50%;cursor:pointer;position:relative;background:radial-gradient(circle at 68% 24%, #ffffff 0%, #c4b5fd 14%, #7c3aed 38%, #2563eb 68%, #090d24 94%);box-shadow:0 0 42px rgba(139,92,246,0.55), 0 0 80px rgba(37,99,235,0.35), inset -12px -14px 28px rgba(15,23,42,0.85);border:1.5px solid rgba(196,181,253,0.45);transition:transform 0.2s ease, box-shadow 0.2s ease;"></div>
+      <div id="vmHeard" style="display:none;"></div>
+      <div id="vmReply" style="display:none;"></div>
     </div>
-    <div class="vm-controls">
-      <button type="button" id="vmTalkBtn" class="vm-pill solid" onclick="startVoiceTurn()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>কথা বলুন</span>
-      </button>
-      <button type="button" class="vm-pill" title="কথা বন্ধ করুন" onclick="stopSpeechOnly()">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V5a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-        <span>বন্ধ করুন</span>
-      </button>
-    </div>
+
+    <div style="height:8px;"></div>
   </section>
     <script>
-    const STORE_KEY = "noor_studio_v5";
+    const STORE_KEY = "noor_studio_v8";
     const CATEGORIES = [
       { title: "Education & Learning", sub: "Learn better, grow more", prompt: "আজকের একটি পড়া সহজ ও সংক্ষেপে বুঝিয়ে দাও।" },
       { title: "Writing & Language", sub: "Write, translate, improve", prompt: "একটি নতুন ইংরেজি শব্দ, অর্থ ও বাক্যে ব্যবহার শেখাও।" },
@@ -214,6 +205,14 @@
     const PENCIL_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
     const DOUBLE_COPY_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
 
+    function setOrbActive(active) {
+      if (!vmOrbEl) return;
+      vmOrbEl.style.transform = active ? "scale(1.08)" : "scale(1)";
+      vmOrbEl.style.boxShadow = active
+        ? "0 0 58px rgba(167,139,250,0.85), 0 0 100px rgba(59,130,246,0.55), inset -12px -14px 28px rgba(15,23,42,0.85)"
+        : "0 0 42px rgba(139,92,246,0.55), 0 0 80px rgba(37,99,235,0.35), inset -12px -14px 28px rgba(15,23,42,0.85)";
+    }
+
     function saveStore() {
       const nonEmpty = state.chats.filter(c => c.id === state.activeId || (c.messages && c.messages.length > 0));
       try { localStorage.setItem(STORE_KEY, JSON.stringify({ chats: nonEmpty, activeId: state.activeId, prefs: state.prefs })); } catch (e) {}
@@ -242,49 +241,65 @@
       speechSeq += 1;
       if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
       if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-      vmOrbEl.classList.remove("pulsing");
+      setOrbActive(false);
+    }
+
+    function findBanglaVoice() {
+      if (!window.speechSynthesis) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => {
+        const lang = (v.lang || "").toLowerCase(), name = (v.name || "").toLowerCase();
+        return lang.startsWith("bn") || name.includes("bangla") || name.includes("bengali");
+      }) || null;
     }
 
     function pickSteadyVoice(langCode) {
       if (!window.speechSynthesis) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
+      const voices = window.speechSynthesis.getVoices() || []; if (!voices.length) return null;
       const prefix = langCode.slice(0, 2).toLowerCase();
       return voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix) && /google|natural|female|priya|tanishaa|kalpana|bangla|bengali/i.test(v.name))
         || voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix)) || voices[0];
     }
 
     async function speakTextSteady(rawText, fromModal = false) {
-      const clean = (rawText || "").replace(/[*#_`~]/g, " ").replace(/([।.!?])\s*/g, "$1 ").replace(/\s+/g, " ").trim();
+      const clean = (rawText || "").replace(/[*#_`~]/g, " ").replace(/\s+/g, " ").trim();
       if (!clean) return;
       stopSpeechOnly();
       const mySeq = speechSeq, { speed, style, language } = state.prefs;
-      const rateVal = Math.max(0.82, Math.min(1.15, Number(speed) || 1.0)), pitchVal = style === "Warm" ? 1.05 : 1.0;
+      const fastRate = Math.max(1.05, Math.min(1.45, (Number(speed) || 1.0) * 1.18));
+      const isBanglaText = language === "bn" || (language === "auto" && /[অ-হ]/.test(clean));
+
       try {
-        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 800), speed: rateVal, style, language }) });
+        const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean.slice(0, 900), speed: fastRate, style, language: isBanglaText ? "bn" : language }) });
         if (mySeq !== speechSeq) return;
         if (res.ok) {
           const url = URL.createObjectURL(await res.blob());
           if (mySeq !== speechSeq) { URL.revokeObjectURL(url); return; }
-          const audio = new Audio(url); audio.playbackRate = rateVal; currentAudio = audio;
-          audio.onplay = () => { if (mySeq === speechSeq) { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
-          audio.onended = () => { URL.revokeObjectURL(url); if (mySeq === speechSeq) { currentAudio = null; vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; } };
-          audio.onerror = () => { URL.revokeObjectURL(url); if (mySeq === speechSeq) { currentAudio = null; vmOrbEl.classList.remove("pulsing"); } };
+          const audio = new Audio(url); audio.playbackRate = fastRate; currentAudio = audio;
+          audio.onplay = () => { if (mySeq === speechSeq) { setOrbActive(true); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
+          audio.onended = () => { URL.revokeObjectURL(url); if (mySeq === speechSeq) { currentAudio = null; setOrbActive(false); if (fromModal) vmStatusEl.textContent = "আবার অরবে চাপ দিন"; } };
+          audio.onerror = () => { URL.revokeObjectURL(url); if (mySeq === speechSeq) { currentAudio = null; setOrbActive(false); } };
           await audio.play(); return;
         }
       } catch (e) {}
-      if (mySeq !== speechSeq || !window.speechSynthesis) return;
-      const utter = new SpeechSynthesisUtterance(clean);
-      const langCode = language === "en" ? "en-US" : (language === "bn" ? "bn-BD" : (/[অ-হ]/.test(clean) ? "bn-BD" : "en-US"));
-      utter.lang = langCode; const chosen = pickSteadyVoice(langCode); if (chosen) utter.voice = chosen;
-      utter.rate = rateVal; utter.pitch = pitchVal;
-      utter.onstart = () => { if (mySeq === speechSeq) { vmOrbEl.classList.add("pulsing"); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
-      utter.onend = () => { if (mySeq === speechSeq) { vmOrbEl.classList.remove("pulsing"); if (fromModal) vmStatusEl.textContent = "আবার বলতে চাপ দিন"; } };
-      utter.onerror = () => { if (mySeq === speechSeq) vmOrbEl.classList.remove("pulsing"); };
+
+      if (mySeq !== speechSeq) return;
+      if (isBanglaText && typeof window.noorSpeakFast === "function") {
+        const started = window.noorSpeakFast(clean, state.prefs, () => { if (mySeq === speechSeq) { setOrbActive(true); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } }, () => { if (mySeq === speechSeq) { setOrbActive(false); if (fromModal) vmStatusEl.textContent = "আবার অরবে চাপ দিন"; } });
+        if (started) return;
+      }
+
+      if (!window.speechSynthesis) return;
+      const utter = new SpeechSynthesisUtterance(clean); utter.lang = isBanglaText ? "bn-BD" : "en-US";
+      const chosen = pickSteadyVoice(utter.lang); if (chosen) utter.voice = chosen;
+      utter.rate = fastRate; utter.pitch = style === "Warm" ? 1.04 : 1.0;
+      utter.onstart = () => { if (mySeq === speechSeq) { setOrbActive(true); if (fromModal) vmStatusEl.textContent = "NOOR কথা বলছে..."; } };
+      utter.onend = () => { if (mySeq === speechSeq) { setOrbActive(false); if (fromModal) vmStatusEl.textContent = "আবার অরবে চাপ দিন"; } };
+      utter.onerror = () => { if (mySeq === speechSeq) setOrbActive(false); };
       window.speechSynthesis.speak(utter);
     }
 
-    function openVoiceModal() { closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "অরবে বা 'কথা বলুন' বাটনে চাপ দিয়ে কথা বলুন"; }
+    function openVoiceModal() { closeAllOverlays(); cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.add("open"); vmStatusEl.textContent = "অরবে চাপ দিয়ে কথা বলুন"; }
     function closeVoiceModal() { if (recognition && isListening) { try { recognition.stop(); } catch (e) {} } isListening = false; cancelActiveStream(); stopSpeechOnly(); voiceModalEl.classList.remove("open"); renderScreen(); }
 
     function toggleDictation() {
@@ -302,15 +317,15 @@
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRec) return;
       stopSpeechOnly(); cancelActiveStream(); if (isListening && recognition) { try { recognition.stop(); } catch (e) {} return; }
       recognition = new SpeechRec(); recognition.lang = state.prefs.language === "en" ? "en-US" : "bn-BD"; recognition.continuous = false; recognition.interimResults = false;
-      recognition.onstart = () => { isListening = true; vmOrbEl.classList.add("pulsing"); vmStatusEl.textContent = "শুনছি... কথা বলুন"; };
+      recognition.onstart = () => { isListening = true; setOrbActive(true); vmStatusEl.textContent = "শুনছি..."; };
       recognition.onresult = async (ev) => {
         const spoken = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) ? ev.results[0][0].transcript.trim() : "";
-        if (!spoken) { vmStatusEl.textContent = "কথা স্পষ্ট হয়নি, আবার বলুন"; return; }
-        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "উত্তর তৈরি হচ্ছে..."; await sendPrompt(spoken, true);
+        if (!spoken) { vmStatusEl.textContent = "আবার অরবে চাপ দিন"; return; }
+        vmHeardEl.textContent = spoken; vmStatusEl.textContent = "ভাবছি..."; await sendPrompt(spoken, true);
       };
-      recognition.onend = () => { isListening = false; if (!currentAudio || currentAudio.paused) vmOrbEl.classList.remove("pulsing"); };
-      recognition.onerror = () => { isListening = false; vmOrbEl.classList.remove("pulsing"); vmStatusEl.textContent = "আবার চাপ দিয়ে বলুন"; };
-      try { recognition.start(); } catch (e) { vmStatusEl.textContent = "আবার চাপ দিন"; }
+      recognition.onend = () => { isListening = false; if (!currentAudio || currentAudio.paused) setOrbActive(false); };
+      recognition.onerror = () => { isListening = false; setOrbActive(false); vmStatusEl.textContent = "আবার অরবে চাপ দিন"; };
+      try { recognition.start(); } catch (e) { vmStatusEl.textContent = "আবার অরবে চাপ দিন"; }
     }
 
     function compressImg(file, maxDim = 800, quality = 0.7) {
@@ -333,7 +348,7 @@
 
     async function onImagePick(e) { const f = e.target.files && e.target.files[0]; if (!f) return; try { pendingImg = await compressImg(f); previewImgEl.src = pendingImg.dataUrl; previewNameEl.textContent = pendingImg.name; previewStripEl.classList.add("show"); syncInputIcon(); } catch (err) {} imageInputEl.value = ""; }
     function clearImage() { pendingImg = null; previewImgEl.src = ""; previewNameEl.textContent = ""; previewStripEl.classList.remove("show"); syncInputIcon(); }
-    function copyTextValue(text, btnEl) {
+          function copyTextValue(text, btnEl) {
       if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); }
       else { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
@@ -344,12 +359,11 @@
       const trimmed = (newText || "").trim(); if (!trimmed) return;
       const chat = getCurrentChat(); cancelActiveStream(); stopSpeechOnly();
       const priorHistory = chat.messages.slice(0, msgIndex).slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
-      chat.messages[msgIndex].content = trimmed; chat.messages.splice(msgIndex + 1); chat.messages.push({ role: "assistant", content: "" });
+      chat.messages[msgIndex].content = trimmed; chat.messages.splice(msgIndex + 1); chat.messages.push({ role: "assistant", content: "ভাবছি..." });
       const aIdx = chat.messages.length - 1; editingIdx = null; saveStore(); renderScreen();
-      const controller = new AbortController(); activeController = controller;
-      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles.length ? bubbles[bubbles.length - 1] : null;
+      const controller = new AbortController(); activeController = controller; let firstToken = true;
       try {
-        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: trimmed, history: priorHistory, memories: buildFastMemories(chat.id) }) });
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: trimmed, history: priorHistory, memories: buildFastMemories(chat.id), enable_web_search: true }) });
         if (!res.ok || !res.body) throw new Error("Stream failed");
         const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "";
         while (true) {
@@ -359,11 +373,17 @@
             const line = part.trim(); if (!line.startsWith("data:")) continue;
             const dataStr = line.slice(5).trim(); if (dataStr === "[DONE]") break;
             const parsed = JSON.parse(dataStr);
-            if (parsed.token) { chat.messages[aIdx].content += parsed.token; if (targetBubble) { targetBubble.textContent = chat.messages[aIdx].content; mainAreaEl.scrollTop = mainAreaEl.scrollHeight; } }
+            if (parsed.token) {
+              if (firstToken) { chat.messages[aIdx].content = ""; firstToken = false; }
+              chat.messages[aIdx].content += parsed.token;
+              const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles.length ? bubbles[bubbles.length - 1] : null;
+              if (targetBubble) targetBubble.textContent = chat.messages[aIdx].content;
+              if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
+            }
           }
         }
       } catch (e) { if (e.name !== "AbortError") chat.messages[aIdx].content = "আবার চেষ্টা করুন।"; }
-      finally { if (activeController === controller) activeController = null; saveStore(); renderScreen(); }
+      finally { if (activeController === controller) activeController = null; saveStore(); renderScreen(); if (typeof window.noorScrollBottom === "function") window.noorScrollBottom(); }
     }
 
     function buildFastMemories(currId) {
@@ -383,14 +403,15 @@
       const chat = getCurrentChat(), priorHistory = chat.messages.slice(-6).map(m => ({ role: m.role, content: (m.content || "").slice(0, 600) }));
       if (!chat.messages.length) chat.title = (text || "Image chat").slice(0, 28);
       chat.messages.push({ role: "user", content: text, imageData: imgObj ? imgObj.dataUrl : null, imageMime: imgObj ? imgObj.mime : null });
-      chat.messages.push({ role: "assistant", content: "" }); const aIdx = chat.messages.length - 1;
+      chat.messages.push({ role: "assistant", content: "ভাবছি..." }); const aIdx = chat.messages.length - 1;
       if (!fromModal) { promptInputEl.value = ""; clearImage(); syncInputIcon(); activeTab = "chats"; }
       saveStore(); renderScreen();
-      const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles.length ? bubbles[bubbles.length - 1] : null;
+      if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
+
       try {
-        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: text, history: priorHistory, memories: buildFastMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null }) });
+        const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ message: text, history: priorHistory, memories: buildFastMemories(chat.id), image_base64: imgObj ? imgObj.dataUrl : null, image_mime: imgObj ? imgObj.mime : null, enable_web_search: true }) });
         if (!res.ok || !res.body) throw new Error("Stream failed");
-        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "";
+        const reader = res.body.getReader(), decoder = new TextDecoder("utf-8"); let buf = "", firstToken = true;
         while (true) {
           const { done, value } = await reader.read(); if (done) break;
           buf += decoder.decode(value, { stream: true }); const parts = buf.split("\n\n"); buf = parts.pop() || "";
@@ -399,19 +420,22 @@
             const dataStr = line.slice(5).trim(); if (dataStr === "[DONE]") break;
             const parsed = JSON.parse(dataStr);
             if (parsed.token) {
+              if (firstToken) { chat.messages[aIdx].content = ""; firstToken = false; }
               chat.messages[aIdx].content += parsed.token;
-              if (targetBubble && activeTab === "chats") { targetBubble.textContent = chat.messages[aIdx].content; mainAreaEl.scrollTop = mainAreaEl.scrollHeight; }
+              const bubbles = mainAreaEl.querySelectorAll(".assistant .bubble"), targetBubble = bubbles.length ? bubbles[bubbles.length - 1] : null;
+              if (targetBubble && activeTab === "chats") targetBubble.textContent = chat.messages[aIdx].content;
               if (fromModal) vmReplyEl.textContent = chat.messages[aIdx].content;
+              if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
             }
           }
         }
-        const finalText = chat.messages[aIdx].content || "উত্তর তৈরি হয়েছে।"; chat.messages[aIdx].content = finalText;
+        const finalText = (chat.messages[aIdx].content || "").trim() || "উত্তর তৈরি হয়েছে।"; chat.messages[aIdx].content = finalText;
         if (fromModal) { vmReplyEl.textContent = finalText; await speakTextSteady(finalText, true); }
       } catch (err) {
-        if (err.name !== "AbortError") { chat.messages[aIdx].content = "আবার চেষ্টা করুন, সংযোগ সাময়িক ধীর ছিল।"; if (fromModal) { vmReplyEl.textContent = chat.messages[aIdx].content; vmStatusEl.textContent = "আবার চাপ দিন"; } }
+        if (err.name !== "AbortError") { chat.messages[aIdx].content = "আবার চেষ্টা করুন, সংযোগ সাময়িক ধীর ছিল।"; if (fromModal) { vmReplyEl.textContent = chat.messages[aIdx].content; vmStatusEl.textContent = "আবার অরবে চাপ দিন"; } }
       } finally {
-        if (activeController === controller) activeController = null; saveStore();
-        if (activeTab === "chats" && !fromModal && targetBubble) { targetBubble.textContent = chat.messages[aIdx].content; } else { renderScreen(); }
+        if (activeController === controller) activeController = null; saveStore(); renderScreen();
+        if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
       }
     }
 
@@ -468,7 +492,9 @@
           }
           mainAreaEl.appendChild(row);
         });
-        mainAreaEl.scrollTop = mainAreaEl.scrollHeight; return;
+        if (typeof window.noorScrollBottom === "function") window.noorScrollBottom();
+        else mainAreaEl.scrollTop = mainAreaEl.scrollHeight;
+        return;
       }
       if (activeTab === "explore") {
         mainAreaEl.innerHTML = `<div class="hero-block"><div class="hero-title">NOOR Explore</div><div class="hero-desc">সহজে শেখা, লেখালেখি, ভয়েস কথোপকথন ও ছবি বিশ্লেষণ—সব এক জায়গায়।</div></div><div class="cards-grid">${CATEGORIES.map(c => `<button type="button" class="cat-card" onclick="sendPrompt('${c.prompt.replace(/'/g, "")}', false)"><div class="cat-text-wrap"><div class="cat-title">${c.title}</div><div class="cat-sub">${c.sub}</div></div><span class="cat-arrow">›</span></button>`).join("")}</div>`;
@@ -488,12 +514,8 @@
       }
     }
 
-    if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
-      window.speechSynthesis.onvoiceschanged = () => pickSteadyVoice(state.prefs.language === "en" ? "en-US" : "bn-BD");
-    }
-           renderDrawerList(); renderScreen(); syncInputIcon();
-     </script>
-     <script src="/static/noor-voice-chat.js"></script>
-   </body>
-   </html>
-   
+    renderDrawerList(); renderScreen(); syncInputIcon();
+  </script>
+  <script src="/static/noor-voice-chat.js"></script>
+</body>
+</html>
