@@ -21,17 +21,22 @@ except Exception:
 
 MODEL_NAME = "gemini-3.5-flash-lite"
 
-# সাধারণ প্রশ্নের উত্তর ২ ঘণ্টার জন্য ক্যাশে রাখবে (দ্রুত উত্তর + কোটা সাশ্রয়)
 _RESPONSE_CACHE: Dict[str, Tuple[float, str]] = {}
 CACHE_TTL_SECONDS = 7200
 
-SEARCH_KEYWORDS = (
-    "খোঁজ", "খুঁজে", "সার্চ", "লিংক", "link", "search", "latest", "news",
-    "আজকে", "আজকের", "সর্বশেষ", "বর্তমান", "উপবৃত্তি", "রেজাল্ট", "result",
-    "দাম", "price", "weather", "আবহাওয়া", "ফেসবুক", "facebook", "ইউটিউব", "youtube",
-    "গুগল", "google", "ওয়েবসাইট", "website", "তথ্য", "বিজ্ঞপ্তি", "আবেদন",
-    "পরীক্ষা", "ভর্তি", "কোর্স", "ঘেঁটে", "উৎস"
-)
+SMALL_TALK = {
+    "hi", "hello", "hey", "hi noor", "hello noor", "what's up", "whats up",
+    "how are you", "thanks", "thank you", "ok", "okay", "bye",
+    "হাই", "হ্যালো", "কেমন আছ", "কেমন আছো", "ধন্যবাদ", "ঠিক আছে", "বাই"
+}
+
+
+def is_mostly_english(text: str) -> bool:
+    if not text:
+        return False
+    ascii_letters = sum(1 for ch in text if "a" <= ch.lower() <= "z")
+    bn_letters = sum(1 for ch in text if "\u0980" <= ch <= "\u09ff")
+    return ascii_letters > 0 and ascii_letters >= bn_letters
 
 
 def get_api_keys() -> List[str]:
@@ -76,9 +81,9 @@ def should_search_web(message: str, enable_web_search: bool) -> bool:
         return False
     if extract_urls(msg):
         return True
-    if len(msg) <= 10:
+    if msg in SMALL_TALK or len(msg) <= 8:
         return False
-    return any(k in msg for k in SEARCH_KEYWORDS)
+    return True
 
 
 async def fetch_url_summary(url: str, max_chars: int = 1800) -> Dict[str, str]:
@@ -165,27 +170,37 @@ def format_web_context(web_data: Dict[str, List[Dict[str, str]]]) -> str:
 
 
 def build_direct_fallback_reply(message: str, web_data: Dict[str, List[Dict[str, str]]]) -> str:
+    eng = is_mostly_english(message)
     parts: List[str] = []
+
     for u in web_data.get("urls", []):
-        parts.append(f"**{u['title']}**\n{u['body'][:550]}\nলিংক: {u['url']}")
+        link_lbl = "Link" if eng else "লিংক"
+        parts.append(f"**{u['title']}**\n{u['body'][:550]}\n{link_lbl}: {u['url']}")
 
     hits = web_data.get("hits", [])
     if hits:
         lines = []
+        src_lbl = "Source" if eng else "উৎস"
         for idx, h in enumerate(hits[:4], start=1):
             title = h.get("title", "").strip()
             body = h.get("body", "").strip()
             href = h.get("href", "").strip()
-            lines.append(f"{idx}. **{title}**\n{body}\nউৎস: {href}")
+            lines.append(f"{idx}. **{title}**\n{body}\n{src_lbl}: {href}")
         parts.append("\n\n".join(lines))
 
     if parts:
         return "\n\n".join(parts)
 
     msg_clean = message.strip()
-    if any(g in msg_clean.lower() for g in ("hi", "hello", "হাই", "হ্যালো")):
+    low = msg_clean.lower()
+    if any(g in low for g in ("hi", "hello", "hey", "what's up", "whats up", "how are you")):
+        return "Hey! Doing good. How can I help you?"
+    if any(g in low for g in ("হাই", "হ্যালো", "কেমন আছ", "কেমন আছো")):
         return "হ্যালো! বলো, কীভাবে সাহায্য করতে পারি?"
-    return f"'{msg_clean}' বিষয়ে আরেকটু নির্দিষ্ট করে প্রশ্ন করলে আমি সাথে সাথে খুঁজে দিচ্ছি।"
+
+    if eng:
+        return f"Could you share a bit more detail about '{msg_clean}' so I can give you a clear answer?"
+    return f"'{msg_clean}' বিষয়ে আরেকটু নির্দিষ্ট করে বললে আমি সাথে সাথে উত্তর দিচ্ছি।"
 
 
 def build_prompt(
@@ -234,38 +249,6 @@ def _set_cached(key: str, val: str) -> None:
     _RESPONSE_CACHE[key] = (time.time(), val)
 
 
-def _stream_sync_chunks(prompt: str, config: types.GenerateContentConfig) -> List[str]:
-    """সিঙ্ক্রোনাস স্ট্রিম থেকে চাংক সংগ্রহ করে"""
-    keys = get_api_keys()
-    clients_to_try: List[Optional[str]] = keys if keys else [None]
-
-    last_exc: Optional[Exception] = None
-    for key in clients_to_try:
-        try:
-            client = get_gemini_client(key)
-            chunks: List[str] = []
-            for chunk in client.models.generate_content_stream(
-                model=MODEL_NAME,
-                contents=prompt,
-                config=config,
-            ):
-                txt = getattr(chunk, "text", None) or ""
-                if txt:
-                    chunks.append(txt)
-            if chunks:
-                return chunks
-        except Exception as exc:
-            last_exc = exc
-            err_s = str(exc)
-            if "429" in err_s or "RESOURCE_EXHAUSTED" in err_s or "quota" in err_s.lower():
-                continue
-            raise
-
-    if last_exc:
-        raise last_exc
-    return []
-
-
 async def stream_noor_reply(
     message: str,
     history: Optional[List[Dict[str, str]]] = None,
@@ -276,7 +259,6 @@ async def stream_noor_reply(
     clean_msg = (message or "").strip()
     cache_key = clean_msg.lower()
 
-    # ১. ক্যাশে থাকলে ০.০১ সেকেন্ডেই উত্তর পাঠাবে ("Thinking..." একদমই থাকবে না)
     cached = _get_cached(cache_key)
     if cached:
         for i in range(0, len(cached), 80):
@@ -295,8 +277,11 @@ async def stream_noor_reply(
     )
 
     system_instruction = (
-        "You are NOOR, a fast, friendly, and clear AI assistant. "
-        "Answer directly and naturally in the user's language without filler or meta comments. "
+        "You are NOOR, a friendly, smart, and helpful AI assistant. "
+        "CRITICAL RULE: Always reply in the exact same language as the user's current question "
+        "(if the user writes in English, reply strictly in English; if in Bangla, reply in Bangla; "
+        "if in another language, reply in that language). "
+        "Never add unnecessary meta comments or filler. "
         "When web results or links are available, present clear facts and direct links."
     )
 
@@ -306,10 +291,8 @@ async def stream_noor_reply(
         tools=tools,
     )
 
-    # ২. রিয়েল-টাইম স্ট্রিমিং কিউ দিয়ে প্রথম শব্দ তৈরি হওয়া মাত্রই স্ক্রিনে পাঠানো
     queue: asyncio.Queue[Optional[str]] = asyncio.Queue()
     collected: List[str] = []
-    error_holder: List[Exception] = []
 
     def _producer() -> None:
         keys = get_api_keys()
@@ -332,7 +315,6 @@ async def stream_noor_reply(
                     queue.put_nowait(None)
                     return
             except Exception as exc:
-                error_holder.append(exc)
                 err_s = str(exc)
                 if "429" in err_s or "RESOURCE_EXHAUSTED" in err_s or "quota" in err_s.lower():
                     continue
@@ -354,8 +336,7 @@ async def stream_noor_reply(
         _set_cached(cache_key, full_text)
         return
 
-    # ৩. যদি API কোটা আটকে থাকে, তবে দ্রুত ফলব্যাক উত্তর
-    if not web_data.get("urls") and not web_data.get("hits") and len(clean_msg) > 8:
+    if not web_data.get("urls") and not web_data.get("hits") and clean_msg.lower() not in SMALL_TALK:
         web_data = await gather_web_data_fast(clean_msg)
     fallback_text = build_direct_fallback_reply(clean_msg, web_data)
     for i in range(0, len(fallback_text), 80):
@@ -364,4 +345,3 @@ async def stream_noor_reply(
 
 def format_sse_token(token: str) -> str:
     return f"data: {json.dumps({'token': token}, ensure_ascii=False)}\n\n"
-    
