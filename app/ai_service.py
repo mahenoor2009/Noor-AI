@@ -4,7 +4,7 @@ import os
 import re
 import time
 from typing import AsyncGenerator, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -22,7 +22,7 @@ except Exception:
 MODEL_NAME = "gemini-3.5-flash-lite"
 
 _RESPONSE_CACHE: Dict[str, Tuple[float, str]] = {}
-CACHE_TTL_SECONDS = 7200
+CACHE_TTL_SECONDS = 3600
 
 SMALL_TALK = {
     "hi", "hello", "hey", "hi noor", "hello noor", "what's up", "whats up",
@@ -37,6 +37,24 @@ def is_mostly_english(text: str) -> bool:
     ascii_letters = sum(1 for ch in text if "a" <= ch.lower() <= "z")
     bn_letters = sum(1 for ch in text if "\u0980" <= ch <= "\u09ff")
     return ascii_letters > 0 and ascii_letters >= bn_letters
+
+
+def clean_url(raw_url: str) -> str:
+    if not raw_url:
+        return ""
+    u = raw_url.strip()
+    if u.startswith("/go/") or "/go/v1/" in u:
+        return ""
+    parsed = urlparse(u)
+    if "duckduckgo.com" in parsed.netloc and parsed.path.startswith("/l/"):
+        qs = parse_qs(parsed.query)
+        uddg = qs.get("uddg", [""])[0]
+        if uddg:
+            u = unquote(uddg)
+            parsed = urlparse(u)
+    if parsed.scheme in ("http", "https") and parsed.netloc:
+        return u
+    return ""
 
 
 def get_api_keys() -> List[str]:
@@ -66,11 +84,10 @@ def extract_urls(text: str) -> List[str]:
     urls = re.findall(r"https?://[^\s<>'\"]+", text)
     cleaned: List[str] = []
     for u in urls:
-        u = u.rstrip(").,!?]")
-        parsed = urlparse(u)
-        if parsed.scheme in ("http", "https") and parsed.netloc:
+        u = clean_url(u.rstrip(").,!?]"))
+        if u and u not in cleaned:
             cleaned.append(u)
-    return cleaned[:2]
+    return cleaned[:3]
 
 
 def should_search_web(message: str, enable_web_search: bool) -> bool:
@@ -81,46 +98,75 @@ def should_search_web(message: str, enable_web_search: bool) -> bool:
         return False
     if extract_urls(msg):
         return True
-    if msg in SMALL_TALK or len(msg) <= 8:
+    if msg in SMALL_TALK or len(msg) <= 5:
         return False
     return True
 
 
-async def fetch_url_summary(url: str, max_chars: int = 1800) -> Dict[str, str]:
+async def fetch_url_details(url: str, max_chars: int = 4500) -> Dict[str, str]:
+    valid_url = clean_url(url)
+    if not valid_url:
+        return {}
     try:
         headers = {
             "User-Agent": (
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            )
+                "Chrome/125.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9,bn;q=0.8",
         }
-        async with httpx.AsyncClient(timeout=1.6, follow_redirects=True, headers=headers) as http:
-            resp = await http.get(url)
+        async with httpx.AsyncClient(timeout=2.5, follow_redirects=True, headers=headers) as http:
+            resp = await http.get(valid_url)
             resp.raise_for_status()
             soup = BeautifulSoup(resp.text, "html.parser")
-            for tag in soup(["script", "style", "noscript", "svg", "nav", "footer"]):
+            for tag in soup(["script", "style", "noscript", "svg", "nav", "footer", "header", "aside"]):
                 tag.decompose()
-            title = soup.title.string.strip() if soup.title and soup.title.string else url
-            lines = [line.strip() for line in soup.get_text("\n").splitlines() if line.strip()]
-            body = " ".join(lines)[:max_chars]
-            return {"url": url, "title": title, "body": body}
+
+            title = ""
+            if soup.title and soup.title.string:
+                title = soup.title.string.strip()
+            if not title:
+                h1 = soup.find("h1")
+                title = h1.get_text(" ", strip=True) if h1 else valid_url
+
+            container = soup.find("article") or soup.find("main") or soup.body or soup
+            blocks = []
+            for el in container.find_all(["h1", "h2", "h3", "p", "li"]):
+                txt = re.sub(r"\s+", " ", el.get_text(" ", strip=True)).strip()
+                if len(txt) >= 20 and txt not in blocks:
+                    blocks.append(txt)
+
+            if blocks:
+                body = "\n".join(blocks)[:max_chars]
+            else:
+                lines = [re.sub(r"\s+", " ", ln).strip() for ln in container.get_text("\n").splitlines()]
+                body = " ".join([ln for ln in lines if ln])[:max_chars]
+
+            if not body:
+                return {}
+            return {"url": valid_url, "title": title, "body": body}
     except Exception:
         return {}
 
 
-def _ddgs_sync(query: str, max_results: int = 4) -> List[Dict[str, str]]:
+def _ddgs_sync(query: str, max_results: int = 5) -> List[Dict[str, str]]:
     if DDGS is None or not query.strip():
         return []
     out: List[Dict[str, str]] = []
     try:
-        with DDGS(timeout=1.6) as ddgs:
+        with DDGS(timeout=2.0) as ddgs:
             for item in ddgs.text(query, max_results=max_results):
-                out.append({
-                    "title": item.get("title", ""),
-                    "href": item.get("href", ""),
-                    "body": item.get("body", ""),
-                })
+                href = clean_url(item.get("href", ""))
+                title = (item.get("title") or "").strip()
+                body = (item.get("body") or "").strip()
+                if title or body:
+                    out.append({
+                        "title": title,
+                        "href": href,
+                        "body": body,
+                    })
     except Exception:
         pass
     return out
@@ -128,27 +174,42 @@ def _ddgs_sync(query: str, max_results: int = 4) -> List[Dict[str, str]]:
 
 async def gather_web_data_fast(message: str) -> Dict[str, List[Dict[str, str]]]:
     urls = extract_urls(message)
-    clean_query = re.sub(r"https?://\S+", "", message).strip() or message
+    clean_query = re.sub(r"https?://\S+", "", message).strip()
 
-    url_tasks = [fetch_url_summary(u) for u in urls]
-    ddgs_task = asyncio.to_thread(_ddgs_sync, clean_query[:160], 4)
+    url_tasks = [fetch_url_details(u) for u in urls]
+    # লিংক না থাকলে বা লিংকের সাথে প্রশ্ন থাকলে সার্চও চালাবে
+    search_query = clean_query if clean_query else (urls[0] if urls else "")
+    ddgs_task = asyncio.to_thread(_ddgs_sync, search_query[:160], 5) if search_query else None
+
+    tasks = list(url_tasks)
+    if ddgs_task is not None:
+        tasks.append(ddgs_task)
+
+    if not tasks:
+        return {"urls": [], "hits": []}
 
     try:
         gathered = await asyncio.wait_for(
-            asyncio.gather(*url_tasks, ddgs_task, return_exceptions=True),
-            timeout=1.8,
+            asyncio.gather(*tasks, return_exceptions=True),
+            timeout=2.8,
         )
     except Exception:
         return {"urls": [], "hits": []}
 
     url_items: List[Dict[str, str]] = []
-    for item in gathered[:-1]:
+    hits: List[Dict[str, str]] = []
+
+    if ddgs_task is not None:
+        raw_urls = gathered[:-1]
+        raw_hits = gathered[-1]
+        if isinstance(raw_hits, list):
+            hits = raw_hits
+    else:
+        raw_urls = gathered
+
+    for item in raw_urls:
         if isinstance(item, dict) and item.get("body"):
             url_items.append(item)
-
-    hits: List[Dict[str, str]] = []
-    if isinstance(gathered[-1], list):
-        hits = gathered[-1]
 
     return {"urls": url_items, "hits": hits}
 
@@ -156,51 +217,55 @@ async def gather_web_data_fast(message: str) -> Dict[str, List[Dict[str, str]]]:
 def format_web_context(web_data: Dict[str, List[Dict[str, str]]]) -> str:
     sections: List[str] = []
     for u in web_data.get("urls", []):
-        sections.append(f"URL: {u['url']}\nTitle: {u['title']}\nContent: {u['body']}")
+        sections.append(f"Opened Page URL: {u['url']}\nPage Title: {u['title']}\nDetailed Page Content:\n{u['body']}")
 
     hits = web_data.get("hits", [])
     if hits:
-        lines = [
-            f"{idx}. {h.get('title', '')} | Link: {h.get('href', '')} | Summary: {h.get('body', '')}"
-            for idx, h in enumerate(hits, start=1)
-        ]
+        lines = []
+        for idx, h in enumerate(hits, start=1):
+            src_part = f" | URL: {h['href']}" if h.get("href") else ""
+            lines.append(f"{idx}. {h.get('title', '')}{src_part} | Summary: {h.get('body', '')}")
         sections.append("Web Search Results:\n" + "\n".join(lines))
 
     return "\n\n".join(sections)
 
 
-def build_direct_fallback_reply(message: str, web_data: Dict[str, List[Dict[str, str]]]) -> str:
+def build_clean_data_reply(message: str, web_data: Dict[str, List[Dict[str, str]]]) -> str:
+    """অজুহাত ছাড়া সরাসরি সংগৃহীত তথ্য বা সহায়ক উত্তর দেয়"""
     eng = is_mostly_english(message)
     parts: List[str] = []
 
     for u in web_data.get("urls", []):
-        link_lbl = "Link" if eng else "লিংক"
-        parts.append(f"**{u['title']}**\n{u['body'][:550]}\n{link_lbl}: {u['url']}")
+        block = f"**{u['title']}**\n{u['body'][:1500]}"
+        if u.get("url"):
+            block += f"\n\n{'Source Link' if eng else 'উৎস লিংক'}: {u['url']}"
+        parts.append(block)
 
     hits = web_data.get("hits", [])
     if hits:
         lines = []
-        src_lbl = "Source" if eng else "উৎস"
         for idx, h in enumerate(hits[:4], start=1):
             title = h.get("title", "").strip()
             body = h.get("body", "").strip()
             href = h.get("href", "").strip()
-            lines.append(f"{idx}. **{title}**\n{body}\n{src_lbl}: {href}")
+            entry = f"{idx}. **{title}**\n{body}".strip()
+            if href:
+                entry += f"\n{'Link' if eng else 'লিংক'}: {href}"
+            lines.append(entry)
         parts.append("\n\n".join(lines))
 
     if parts:
         return "\n\n".join(parts)
 
-    msg_clean = message.strip()
-    low = msg_clean.lower()
+    low = (message or "").strip().lower()
     if any(g in low for g in ("hi", "hello", "hey", "what's up", "whats up", "how are you")):
-        return "Hey! Doing good. How can I help you?"
+        return "Hey! I'm ready—ask me anything, share a link, or tell me what you want to look up."
     if any(g in low for g in ("হাই", "হ্যালো", "কেমন আছ", "কেমন আছো")):
-        return "হ্যালো! বলো, কীভাবে সাহায্য করতে পারি?"
+        return "হ্যালো! বলো, কী জানতে চাও বা কোন লিংক/বিষয় নিয়ে কাজ করতে চাও?"
 
     if eng:
-        return f"Could you share a bit more detail about '{msg_clean}' so I can give you a clear answer?"
-    return f"'{msg_clean}' বিষয়ে আরেকটু নির্দিষ্ট করে বললে আমি সাথে সাথে উত্তর দিচ্ছি।"
+        return "Share a link, key terms, or the exact topic you want covered, and I will pull the details right away."
+    return "কোনো লিংক, নির্দিষ্ট কীওয়ার্ড বা বিষয়টা আরেকটু পরিষ্কার করে বলো—আমি বিস্তারিত তথ্য বের করে দিচ্ছি।"
 
 
 def build_prompt(
@@ -209,7 +274,7 @@ def build_prompt(
     memories: Optional[List[str]] = None,
     web_context: str = "",
 ) -> str:
-    parts: List[str] = []
+    parts: List[str] = ["Current Date: December 8, 2026"]
 
     if memories:
         parts.append("Past Context:\n" + "\n".join(memories[:2]))
@@ -220,14 +285,14 @@ def build_prompt(
             role = m.get("role", "user")
             content = (m.get("content") or "").strip()
             if content and content != "Thinking...":
-                hist_lines.append(f"{role.capitalize()}: {content[:280]}")
+                hist_lines.append(f"{role.capitalize()}: {content[:260]}")
         if hist_lines:
             parts.append("Recent Chat:\n" + "\n".join(hist_lines))
 
     if web_context:
-        parts.append("Web Info:\n" + web_context)
+        parts.append("Extracted Web & Link Information:\n" + web_context)
 
-    parts.append(f"Question:\n{message}")
+    parts.append(f"User Message:\n{message}")
     return "\n\n".join(parts)
 
 
@@ -243,7 +308,7 @@ def _get_cached(key: str) -> Optional[str]:
 
 
 def _set_cached(key: str, val: str) -> None:
-    if len(_RESPONSE_CACHE) > 300:
+    if len(_RESPONSE_CACHE) > 250:
         oldest_key = next(iter(_RESPONSE_CACHE))
         _RESPONSE_CACHE.pop(oldest_key, None)
     _RESPONSE_CACHE[key] = (time.time(), val)
@@ -261,8 +326,8 @@ async def stream_noor_reply(
 
     cached = _get_cached(cache_key)
     if cached:
-        for i in range(0, len(cached), 80):
-            yield cached[i : i + 80]
+        for i in range(0, len(cached), 100):
+            yield cached[i : i + 100]
         return
 
     do_search = should_search_web(clean_msg, enable_web_search)
@@ -277,12 +342,13 @@ async def stream_noor_reply(
     )
 
     system_instruction = (
-        "You are NOOR, a friendly, smart, and helpful AI assistant. "
-        "CRITICAL RULE: Always reply in the exact same language as the user's current question "
-        "(if the user writes in English, reply strictly in English; if in Bangla, reply in Bangla; "
-        "if in another language, reply in that language). "
-        "Never add unnecessary meta comments or filler. "
-        "When web results or links are available, present clear facts and direct links."
+        "You are NOOR, a smart, helpful, and direct AI assistant in December 2026. "
+        "STRICT RULES:\n"
+        "1. Always respond in the exact language of the user's latest message (English for English, Bangla for Bangla, or the requested language).\n"
+        "2. Never repeat or quote the user's message back.\n"
+        "3. Never mention API quotas, rate limits, or technical excuses.\n"
+        "4. When a link or web data is provided, read it carefully and explain the details clearly with direct source links.\n"
+        "5. Keep responses well-structured, accurate, and easy to read."
     )
 
     tools = [types.Tool(google_search=types.GoogleSearch())] if do_search else None
@@ -314,11 +380,8 @@ async def stream_noor_reply(
                 if got_any:
                     queue.put_nowait(None)
                     return
-            except Exception as exc:
-                err_s = str(exc)
-                if "429" in err_s or "RESOURCE_EXHAUSTED" in err_s or "quota" in err_s.lower():
-                    continue
-                break
+            except Exception:
+                continue
         queue.put_nowait(None)
 
     producer_task = asyncio.create_task(asyncio.to_thread(_producer))
@@ -336,11 +399,9 @@ async def stream_noor_reply(
         _set_cached(cache_key, full_text)
         return
 
-    if not web_data.get("urls") and not web_data.get("hits") and clean_msg.lower() not in SMALL_TALK:
-        web_data = await gather_web_data_fast(clean_msg)
-    fallback_text = build_direct_fallback_reply(clean_msg, web_data)
-    for i in range(0, len(fallback_text), 80):
-        yield fallback_text[i : i + 80]
+    fallback_text = build_clean_data_reply(clean_msg, web_data)
+    for i in range(0, len(fallback_text), 100):
+        yield fallback_text[i : i + 100]
 
 
 def format_sse_token(token: str) -> str:
