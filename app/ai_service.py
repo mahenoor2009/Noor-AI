@@ -24,12 +24,27 @@ SEARCH_KEYWORDS = (
     "খোঁজ", "খুঁজে", "সার্চ", "লিংক", "link", "search", "latest", "news",
     "আজকে", "আজকের", "সর্বশেষ", "বর্তমান", "উপবৃত্তি", "রেজাল্ট", "result",
     "দাম", "price", "weather", "আবহাওয়া", "ফেসবুক", "facebook", "ইউটিউব", "youtube",
-    "গুগল", "google", "ওয়েবসাইট", "website", "তথ্য", "বিজ্ঞপ্তি"
+    "গুগল", "google", "ওয়েবসাইট", "website", "তথ্য", "বিজ্ঞপ্তি", "আবেদন",
+    "পরীক্ষা", "ভর্তি", "কোর্স", "ঘেঁটে", "উৎস"
 )
 
 
-def get_gemini_client() -> genai.Client:
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+def get_api_keys() -> List[str]:
+    keys: List[str] = []
+    for env_name in (
+        "GEMINI_API_KEY",
+        "GEMINI_API_KEY_1",
+        "GEMINI_API_KEY_2",
+        "GEMINI_API_KEY_3",
+        "GOOGLE_API_KEY",
+    ):
+        val = (os.getenv(env_name) or "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    return keys
+
+
+def get_gemini_client(api_key: Optional[str] = None) -> genai.Client:
     if api_key:
         return genai.Client(api_key=api_key)
     return genai.Client()
@@ -45,43 +60,51 @@ def extract_urls(text: str) -> List[str]:
         parsed = urlparse(u)
         if parsed.scheme in ("http", "https") and parsed.netloc:
             cleaned.append(u)
-    return cleaned[:2]
+    return cleaned[:3]
 
 
 def should_search_web(message: str, enable_web_search: bool) -> bool:
     if not enable_web_search:
         return False
     msg = (message or "").strip().lower()
-    if not msg or len(msg) <= 4:
+    if not msg:
         return False
     if extract_urls(msg):
         return True
-    return any(k in msg for k in SEARCH_KEYWORDS)
+    if len(msg) <= 4 and msg in {"hi", "hello", "হাই", "হ্যালো", "কেমন আছ", "কেমন আছো"}:
+        return False
+    return any(k in msg for k in SEARCH_KEYWORDS) or len(msg) > 12
 
 
-async def fetch_url_summary(url: str, max_chars: int = 1600) -> str:
+async def fetch_url_summary(url: str, max_chars: int = 2400) -> str:
     try:
-        headers = {"User-Agent": "Mozilla/5.0 (compatible; NOOR-AI/1.0)"}
-        async with httpx.AsyncClient(timeout=2.0, follow_redirects=True, headers=headers) as http:
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            )
+        }
+        async with httpx.AsyncClient(timeout=4.0, follow_redirects=True, headers=headers) as http:
             resp = await http.get(url)
             resp.raise_for_status()
             soup = BeautifulSoup(resp.text, "html.parser")
-            for tag in soup(["script", "style", "noscript", "svg"]):
+            for tag in soup(["script", "style", "noscript", "svg", "nav", "footer"]):
                 tag.decompose()
             title = soup.title.string.strip() if soup.title and soup.title.string else url
             lines = [line.strip() for line in soup.get_text("\n").splitlines() if line.strip()]
             body = " ".join(lines)[:max_chars]
             return f"URL: {url}\nTitle: {title}\nContent: {body}"
-    except Exception:
-        return ""
+    except Exception as exc:
+        return f"URL: {url}\nNote: Direct fetch limited ({str(exc)[:80]})."
 
 
-def _ddgs_sync(query: str, max_results: int = 3) -> List[Dict[str, str]]:
+def _ddgs_sync(query: str, max_results: int = 5) -> List[Dict[str, str]]:
     if DDGS is None or not query.strip():
         return []
     out: List[Dict[str, str]] = []
     try:
-        with DDGS(timeout=2) as ddgs:
+        with DDGS(timeout=4) as ddgs:
             for item in ddgs.text(query, max_results=max_results):
                 out.append({
                     "title": item.get("title", ""),
@@ -98,12 +121,13 @@ async def build_search_context(message: str) -> str:
     urls = extract_urls(message)
 
     url_tasks = [fetch_url_summary(u) for u in urls]
-    ddgs_task = asyncio.to_thread(_ddgs_sync, message[:140], 3)
+    clean_query = re.sub(r"https?://\S+", "", message).strip() or message
+    ddgs_task = asyncio.to_thread(_ddgs_sync, clean_query[:180], 5)
 
     try:
         gathered = await asyncio.wait_for(
             asyncio.gather(*url_tasks, ddgs_task, return_exceptions=True),
-            timeout=2.0,
+            timeout=4.5,
         )
     except Exception:
         return ""
@@ -122,9 +146,9 @@ async def build_search_context(message: str) -> str:
         lines = []
         for idx, h in enumerate(ddgs_hits, start=1):
             lines.append(
-                f"{idx}. {h.get('title', '')} | {h.get('href', '')} | {h.get('body', '')}"
+                f"{idx}. {h.get('title', '')} | Link: {h.get('href', '')} | Summary: {h.get('body', '')}"
             )
-        sections.append("Web Snippets:\n" + "\n".join(lines))
+        sections.append("Web Search Results:\n" + "\n".join(lines))
 
     return "\n\n".join(sections)
 
@@ -151,20 +175,41 @@ def build_prompt(
             parts.append("Recent Chat:\n" + "\n".join(hist_lines))
 
     if web_context:
-        parts.append("Live Web Info:\n" + web_context)
+        parts.append(
+            "Collected Web & Link Data (use these facts and include links when available):\n"
+            + web_context
+        )
 
-    parts.append(f"Question:\n{message}")
+    parts.append(f"User Request:\n{message}")
     return "\n\n".join(parts)
 
 
 def _generate_fast(prompt: str, config: types.GenerateContentConfig) -> str:
-    client = get_gemini_client()
-    resp = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=prompt,
-        config=config,
-    )
-    return (getattr(resp, "text", None) or "").strip()
+    keys = get_api_keys()
+    clients_to_try: List[Optional[str]] = keys if keys else [None]
+
+    last_exc: Optional[Exception] = None
+    for key in clients_to_try:
+        try:
+            client = get_gemini_client(key)
+            resp = client.models.generate_content(
+                model=MODEL_NAME,
+                contents=prompt,
+                config=config,
+            )
+            txt = (getattr(resp, "text", None) or "").strip()
+            if txt:
+                return txt
+        except Exception as exc:
+            last_exc = exc
+            err_s = str(exc)
+            if "429" in err_s or "RESOURCE_EXHAUSTED" in err_s or "quota" in err_s.lower():
+                continue
+            raise
+
+    if last_exc:
+        raise last_exc
+    return ""
 
 
 async def stream_noor_reply(
@@ -184,10 +229,10 @@ async def stream_noor_reply(
     )
 
     system_instruction = (
-        "You are NOOR, a fast, helpful AI assistant. "
+        "You are NOOR, a smart, helpful AI assistant. "
         "Reply clearly in the user's language (Bangla, English, or any other language). "
-        "When web info or search results are present, organize them clearly with links when helpful. "
-        "Keep answers clear, natural, and concise."
+        "Use provided web/link data and Google Search when available, organize answers clearly, "
+        "include direct links when available, and clearly state if any detail cannot be confirmed."
     )
 
     tools = [types.Tool(google_search=types.GoogleSearch())] if do_search else None
