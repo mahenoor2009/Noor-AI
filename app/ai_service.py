@@ -1,10 +1,11 @@
 import asyncio
+import io
 import json
 import os
 import re
 from datetime import datetime
 from typing import AsyncGenerator, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import httpx
 from bs4 import BeautifulSoup
@@ -14,7 +15,6 @@ from google.genai import types
 MODELS_PRIORITY = [
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
-    "gemini-3.5-flash-lite",
 ]
 
 SMALL_TALK = {
@@ -23,8 +23,22 @@ SMALL_TALK = {
     "হাই", "হ্যালো", "কেমন আছ", "কেমন আছো", "ধন্যবাদ", "ঠিক আছে", "বাই",
 }
 
-NO_SEARCH_NOTICE = "⚠️ সার্চ করা সম্ভব হয়নি, তাই এই উত্তর নিশ্চিত তথ্য নয়।\n\n"
-CUT_OFF_NOTICE = "\n\n⚠️ উত্তরটি মাঝপথে থেমে গেছে। আবার চেষ্টা করো।"
+REFER_HINTS = (
+    "উপরের", "ওই", "ঐ", "এই লিংক", "এই লিঙ্ক", "পিডিএফ", "pdf",
+    "above", "that link", "this link", "that page", "this page",
+)
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/125.0.0.0 Safari/537.36"
+    )
+}
+
+# সমস্যা ধরা পড়ার পর Render-এ NOOR_DEBUG=0 সেট করে দিও,
+# তখন ইউজার আর ভেতরের এরর দেখবে না
+NOOR_DEBUG = os.getenv("NOOR_DEBUG", "1") == "1"
 
 
 def get_today() -> str:
@@ -64,30 +78,117 @@ def extract_urls(text: str) -> List[str]:
     return cleaned[:2]
 
 
-async def read_webpage_clean(url: str, max_chars: int = 4500) -> str:
+def find_url_in_history(history: Optional[List[Dict[str, str]]]) -> List[str]:
+    """আগের মেসেজে দেওয়া লিঙ্ক খুঁজে বের করে (নতুন থেকে পুরোনো দিকে)।"""
+    if not history or not isinstance(history, list):
+        return []
+    for item in reversed(history[-14:]):
+        if not isinstance(item, dict):
+            continue
+        content = item.get("content") or item.get("text") or item.get("message") or ""
+        found = extract_urls(content)
+        if found:
+            return found[:1]
+    return []
+
+
+def _pdf_to_text(data: bytes, max_pages: int = 8) -> str:
     try:
-        headers = {
-            "User-Agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/125.0.0.0 Safari/537.36"
-            )
-        }
-        async with httpx.AsyncClient(timeout=5, follow_redirects=True, headers=headers) as http:
-            resp = await http.get(url)
-            resp.raise_for_status()
-            soup = BeautifulSoup(resp.text, "html.parser")
-            for tag in soup(["script", "style", "noscript", "svg", "nav", "footer", "header", "aside"]):
-                tag.decompose()
-            title = soup.title.string.strip() if soup.title and soup.title.string else url
-            container = soup.find("article") or soup.find("main") or soup.body or soup
-            lines = [re.sub(r"\s+", " ", ln).strip() for ln in container.get_text("\n").splitlines()]
-            body = " ".join([ln for ln in lines if len(ln) > 15])[:max_chars]
-            if not body:
-                return ""
-            return f"URL: {url}\nTitle: {title}\nContent:\n{body}"
+        from pypdf import PdfReader  # requirements.txt এ pypdf লাগবে
+        reader = PdfReader(io.BytesIO(data))
+        pages = [(p.extract_text() or "") for p in reader.pages[:max_pages]]
+        return re.sub(r"\s+", " ", " ".join(pages)).strip()
     except Exception:
         return ""
+
+
+def _fetch_page_sync(url: str, max_chars: int = 4500) -> str:
+    try:
+        with httpx.Client(timeout=8, follow_redirects=True, headers=HEADERS) as http:
+            resp = http.get(url)
+            resp.raise_for_status()
+
+        ctype = resp.headers.get("content-type", "").lower()
+        if "pdf" in ctype or urlparse(url).path.lower().endswith(".pdf"):
+            body = _pdf_to_text(resp.content)[:max_chars]
+            if not body:
+                return ""
+            return f"URL: {url}\nTitle: PDF document\nContent:\n{body}"
+
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for tag in soup(["script", "style", "noscript", "svg", "nav", "footer", "header", "aside"]):
+            tag.decompose()
+        title = soup.title.string.strip() if soup.title and soup.title.string else url
+        container = soup.find("article") or soup.find("main") or soup.body or soup
+        lines = [re.sub(r"\s+", " ", ln).strip() for ln in container.get_text("\n").splitlines()]
+        body = " ".join([ln for ln in lines if len(ln) > 15])[:max_chars]
+        if not body:
+            return ""
+        return f"URL: {url}\nTitle: {title}\nContent:\n{body}"
+    except Exception:
+        return ""
+
+
+async def read_webpage_clean(url: str, max_chars: int = 4500) -> str:
+    return await asyncio.to_thread(_fetch_page_sync, url, max_chars)
+
+
+def _ddg_search(query: str, limit: int = 5) -> List[Dict[str, str]]:
+    """Gemini-র সার্চ ফেইল করলে নিজের সার্চ (DuckDuckGo)।"""
+    out: List[Dict[str, str]] = []
+    try:
+        with httpx.Client(timeout=8, follow_redirects=True, headers=HEADERS) as http:
+            resp = http.post("https://html.duckduckgo.com/html/", data={"q": query})
+            resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for r in soup.select("div.result"):
+            a = r.select_one("a.result__a")
+            if not a:
+                continue
+            href = a.get("href", "")
+            if "uddg=" in href:
+                href = unquote(parse_qs(urlparse(href).query).get("uddg", [""])[0])
+            if href.startswith("//"):
+                href = "https:" + href
+            if not href.startswith("http"):
+                continue
+            snip = r.select_one(".result__snippet")
+            out.append({
+                "title": a.get_text(" ", strip=True),
+                "url": href,
+                "snippet": snip.get_text(" ", strip=True) if snip else "",
+            })
+            if len(out) >= limit:
+                break
+    except Exception as exc:
+        print(f"[NOOR DDG ERROR] {type(exc).__name__}: {exc}", flush=True)
+    return out
+
+
+def fallback_search_context(query: str) -> tuple:
+    """যেকোনো ওয়েবসাইট থেকে সার্চ করে (context, sources) ফেরত দেয়।"""
+    results = _ddg_search(query[:200], 8)
+
+    seen = set()
+    unique: List[Dict[str, str]] = []
+    for r in results:
+        if r["url"] not in seen:
+            seen.add(r["url"])
+            unique.append(r)
+    unique = unique[:6]
+    if not unique:
+        return "", {}
+
+    blocks: List[str] = []
+    sources: Dict[str, str] = {}
+    for i, r in enumerate(unique):
+        sources[r["url"]] = r["title"] or r["url"]
+        text = _fetch_page_sync(r["url"], 3000) if i < 4 else ""
+        if text:
+            blocks.append(text)
+        else:
+            blocks.append(f"URL: {r['url']}\nTitle: {r['title']}\nSnippet: {r['snippet']}")
+    return "\n\n---\n\n".join(blocks), sources
 
 
 def _normalize_history(history: Optional[List[Dict[str, str]]], current_msg: str) -> List[Dict[str, str]]:
@@ -137,7 +238,8 @@ def build_prompt(
     return "\n\n".join(parts)
 
 
-def build_system_instruction(search_enabled: bool) -> str:
+def build_system_instruction(mode: str) -> str:
+    """mode: 'google' (Gemini সার্চ), 'provided' (আমরা রেজাল্ট দিয়েছি), 'none'"""
     base = (
         f"You are NOOR, a smart, helpful and natural AI assistant. Current Date: {get_today()}.\n"
         "Rules:\n"
@@ -145,23 +247,31 @@ def build_system_instruction(search_enabled: bool) -> str:
         "(Bangla for Bangla, English for English).\n"
         "2. Use Conversation History and Saved Memory so follow-up questions keep their context.\n"
         "3. Never repeat or quote the user's question back to them.\n"
-        "4. When webpage text is provided, base your answer on it.\n"
+        "4. When Webpage Data is provided, read it and base your answer on it.\n"
     )
-    if search_enabled:
+    if mode == "google":
         base += (
-            "5. For any factual question (government services, laws, fees, deadlines, "
-            "documents, offices, news, prices, people), you MUST use Google Search first "
-            "and answer ONLY from what the search results say. "
-            "Prefer official government websites (for example .gov.bd) over other sources.\n"
-            "6. NEVER guess or answer from general knowledge for such questions. "
-            "If you cannot find reliable information, clearly say that you could not find it.\n"
-            "7. Mention which website each key fact comes from.\n"
+            "5. For any factual or current question (news, prices, laws, services, "
+            "documents, offices, people, products, anything that can change), you MUST "
+            "use Google Search first and answer ONLY from what the search results say. "
+            "Search widely across many websites and compare them. If the question is about "
+            "a government matter, also check the official government site.\n"
+            "6. Never guess. If you cannot find reliable information, clearly say you could not find it.\n"
+            "7. Mention which websites the key facts come from.\n"
+        )
+    elif mode == "provided":
+        base += (
+            "5. Search Results from many websites are provided in the prompt. "
+            "Answer ONLY from them and compare the sources. For government matters, "
+            "trust official government sites most.\n"
+            "6. Never guess. If the results do not contain the answer, clearly say you could not find it.\n"
+            "7. Mention which websites the key facts come from.\n"
         )
     else:
         base += (
-            "5. You cannot search the web right now. For factual questions about "
+            "5. No search results are available for this reply. For factual questions about "
             "government services, laws, fees, deadlines or news, do not guess. "
-            "Say you cannot verify it, and share only what you are sure about.\n"
+            "Say you could not verify it right now and share only what you are sure about.\n"
         )
     return base
 
@@ -178,6 +288,9 @@ async def stream_noor_reply(
         return
 
     urls = extract_urls(clean_msg)
+    if not urls and any(h in clean_msg.lower() for h in REFER_HINTS):
+        urls = find_url_in_history(history)
+
     url_texts: List[str] = []
     if urls:
         results = await asyncio.gather(*(read_webpage_clean(u) for u in urls), return_exceptions=True)
@@ -185,7 +298,7 @@ async def stream_noor_reply(
             if isinstance(r, str) and r.strip():
                 url_texts.append(r)
 
-    prompt = build_prompt(
+    base_prompt = build_prompt(
         message=clean_msg,
         history=history,
         memories=memories,
@@ -202,56 +315,85 @@ async def stream_noor_reply(
         loop.call_soon_threadsafe(queue.put_nowait, item)
 
     def _producer() -> None:
+        errors: List[str] = []
+
+        def attempt(client, mdl: str, mode: str, prompt_text: str,
+                    extra_sources: Optional[Dict[str, str]] = None, notice: str = "") -> bool:
+            got_any = False
+            sources: Dict[str, str] = dict(extra_sources or {})
+            try:
+                config = types.GenerateContentConfig(
+                    system_instruction=build_system_instruction(mode),
+                    tools=[types.Tool(google_search=types.GoogleSearch())] if mode == "google" else None,
+                )
+                for chunk in client.models.generate_content_stream(
+                    model=mdl, contents=prompt_text, config=config,
+                ):
+                    for cand in (getattr(chunk, "candidates", None) or []):
+                        gm = getattr(cand, "grounding_metadata", None)
+                        for gc in (getattr(gm, "grounding_chunks", None) or []):
+                            web = getattr(gc, "web", None)
+                            if web and getattr(web, "uri", None):
+                                sources[web.uri] = getattr(web, "title", None) or web.uri
+                    txt = getattr(chunk, "text", None) or ""
+                    if txt:
+                        if not got_any and notice:
+                            put(notice)
+                        got_any = True
+                        put(txt)
+            except Exception as exc:
+                err = f"{mdl}/{mode}: {type(exc).__name__}: {str(exc)[:150]}"
+                errors.append(err)
+                print(f"[NOOR STREAM ERROR] {err}", flush=True)
+                if got_any:
+                    put("\n\n⚠️ উত্তরটি মাঝপথে থেমে গেছে। আবার চেষ্টা করো।")
+                    return True
+                return False
+
+            if not got_any:
+                err = f"{mdl}/{mode}: empty response"
+                errors.append(err)
+                print(f"[NOOR STREAM ERROR] {err}", flush=True)
+                return False
+
+            if sources:
+                lines = [f"{i}. {t} - {u}" for i, (u, t) in enumerate(sources.items(), 1)]
+                put("\n\nSources / সোর্স:\n" + "\n".join(lines))
+            return True
+
         try:
             keys = get_api_keys()
-            clients_to_try: List[Optional[str]] = keys if keys else [None]
-            models_to_try = [model_name] + [m for m in MODELS_PRIORITY if m != model_name]
-            search_modes = [True, False] if use_search else [False]
+            clients = [genai.Client(api_key=k) for k in keys] if keys else [genai.Client()]
+            models = [model_name] + [m for m in MODELS_PRIORITY if m != model_name]
 
-            for key in clients_to_try:
-                client = genai.Client(api_key=key) if key else genai.Client()
-                for mdl in models_to_try:
-                    for with_search in search_modes:
-                        got_any = False
-                        sources: Dict[str, str] = {}
-                        try:
-                            config = types.GenerateContentConfig(
-                                system_instruction=build_system_instruction(with_search),
-                                tools=[types.Tool(google_search=types.GoogleSearch())] if with_search else None,
-                            )
-                            for chunk in client.models.generate_content_stream(
-                                model=mdl,
-                                contents=prompt,
-                                config=config,
-                            ):
-                                for cand in (getattr(chunk, "candidates", None) or []):
-                                    gm = getattr(cand, "grounding_metadata", None)
-                                    for gc in (getattr(gm, "grounding_chunks", None) or []):
-                                        web = getattr(gc, "web", None)
-                                        if web and getattr(web, "uri", None):
-                                            sources[web.uri] = getattr(web, "title", None) or web.uri
-
-                                txt = getattr(chunk, "text", None) or ""
-                                if txt:
-                                    if not got_any and use_search and not with_search:
-                                        put(NO_SEARCH_NOTICE)
-                                    got_any = True
-                                    put(txt)
-                        except Exception as exc:
-                            print(f"[NOOR STREAM ERROR] key_present={bool(key)} model={mdl}: {exc}", flush=True)
-                            if got_any:
-                                put(CUT_OFF_NOTICE)
-                                return
-                            continue
-
-                        if got_any:
-                            if sources:
-                                lines = [
-                                    f"{i}. {title} - {uri}"
-                                    for i, (uri, title) in enumerate(sources.items(), 1)
-                                ]
-                                put("\n\nSources / সোর্স:\n" + "\n".join(lines))
+            # ধাপ ১: Gemini-র নিজের Google Search
+            if use_search:
+                for client in clients:
+                    for mdl in models:
+                        if attempt(client, mdl, "google", base_prompt):
                             return
+
+                # ধাপ ২: নিজের সার্চ করে রেজাল্ট Gemini-কে দেওয়া
+                ctx, found_sources = fallback_search_context(clean_msg)
+                if ctx:
+                    prompt2 = base_prompt + "\n\nSearch Results:\n" + ctx
+                    for client in clients:
+                        for mdl in models:
+                            if attempt(client, mdl, "provided", prompt2, found_sources):
+                                return
+
+            # ধাপ ৩: শেষ উপায়, সার্চ ছাড়া (সতর্কতাসহ)
+            reason = f" (কারণ: {errors[-1]})" if (NOOR_DEBUG and errors) else ""
+            notice = (
+                f"⚠️ ইন্টারনেট থেকে তথ্য আনা সম্ভব হয়নি{reason}, তাই এই উত্তর নিশ্চিত তথ্য নয়।\n\n"
+                if use_search else ""
+            )
+            for client in clients:
+                for mdl in models:
+                    if attempt(client, mdl, "none", base_prompt, notice=notice):
+                        return
+
+            put("দুঃখিত, এই মুহূর্তে উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করো।")
         finally:
             put(None)
 
